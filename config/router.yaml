@@ -1,5 +1,5 @@
 version: "1.0"
-tau: 0.70  # provisional: alpha 0.8; HANDLE precision 0.957 Urdish held-out, 0.970 Banking77; re-tune on human dev
+tau: 0.60  # tuned on the HUMAN dev split (42 msgs, 5 writers): precision 0.969, coverage 0.76; 0.50 avoided (boundary, tiny dev)
 target_precision: 0.95
 max_payload_chars: 1500
 llm_system_prompt_id: "farhang-banking-v1"
