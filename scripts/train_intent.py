@@ -45,7 +45,8 @@ SEED = 13
 PKT = timezone(timedelta(hours=5))
 ENCODER = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 EMBED_SCALE = 1.0  # hybrid: weight of the embedding block (set from --embed-scale)
-DEFAULT_DATA = ["data/synthetic/gen_*.jsonl", "data/synthetic/team_*.jsonl", "data/external/*.jsonl", "data/synthetic/noise.jsonl", "data/human/ur/train*.jsonl"]
+DEFAULT_DATA = ["data/synthetic/gen_*.jsonl", "data/synthetic/team_*.jsonl", "data/external/*.jsonl",
+                "data/synthetic/noise.jsonl", "data/splits/ur/train.jsonl"]
 
 
 # ------------------------------------------------------------------ data
@@ -187,6 +188,9 @@ def main() -> None:
     ap.add_argument("--model", choices=["auto", "tfidf", "embed", "hybrid"], default="auto")
     ap.add_argument("--embed-scale", type=float, default=1.0, help="hybrid: weight of the embedding block")
     ap.add_argument("--dev-frac", type=float, default=0.15)
+    ap.add_argument("--dev-data", nargs="*", default=None,
+                    help="explicit dev set (e.g. data/splits/ur/dev.jsonl): used ONLY for calibration and "
+                         "alpha/tau tuning; all --data records are then training records")
     ap.add_argument("--out", type=Path, default=ROOT / "models" / "intent" / "banking")
     ap.add_argument("--no-curve", action="store_true")
     args = ap.parse_args()
@@ -197,6 +201,14 @@ def main() -> None:
 
     cfg = load_config(ROOT)
     recs = [r for r in load_records(args.data) if r["intent"] in cfg.intents]
+    n_train_only = None
+    if args.dev_data:
+        dev_recs = [r for r in load_records(args.dev_data) if r["intent"] in cfg.intents]
+        dev_texts = {r["text"].strip().lower() for r in dev_recs}
+        recs = [r for r in recs if r["text"].strip().lower() not in dev_texts]  # no dev text in training
+        n_train_only = len(recs)
+        recs = recs + dev_recs
+        print(f"explicit dev set: {len(dev_recs)} records from {args.dev_data}")
     if len(recs) < 30:
         sys.exit(f"not enough training records ({len(recs)})")
     src = Counter(r.get("source", "?") for r in recs)
@@ -206,7 +218,10 @@ def main() -> None:
     feats, pack_version = featurise([r["text"] for r in recs], args.pack)
     print(f"featurised in {time.perf_counter() - t0:.1f}s with {pack_version}")
     y = [r["intent"] for r in recs]
-    tr, dv = stratified_split(recs, args.dev_frac, rng)
+    if n_train_only is not None:
+        tr, dv = list(range(n_train_only)), list(range(n_train_only, len(recs)))
+    else:
+        tr, dv = stratified_split(recs, args.dev_frac, rng)
     concept_ids = sorted(cfg.concepts)
     ftr, ytr = [feats[i] for i in tr], [y[i] for i in tr]
     fdv, ydv = [feats[i] for i in dv], [y[i] for i in dv]
