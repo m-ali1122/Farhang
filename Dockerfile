@@ -13,6 +13,7 @@ COPY web/ web/
 COPY config/ config/
 COPY packs/ packs/
 COPY models/ models/
+COPY results/v1/ results/v1/
 COPY scripts/fetch_models.py scripts/fetch_models.py
 RUN python scripts/fetch_models.py && mkdir -p /app/state && chown app:app /app/state
 USER app

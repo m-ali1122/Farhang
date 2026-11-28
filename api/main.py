@@ -213,7 +213,7 @@ def create_app(root: Path | None = None, pipeline=None) -> FastAPI:
     @app.get("/v1/benchmark")
     def benchmark():
         ready()
-        directory = app.state.cfg.paths.results
+        directory = app.state.cfg.paths.results / "v1"
         path = directory / "scores.json"
         if not path.is_file():
             _error("not_found", 404, "Benchmark results are unavailable")
