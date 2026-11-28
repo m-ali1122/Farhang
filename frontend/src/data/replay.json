@@ -1,6 +1,6 @@
 {
-  "recorded_at": "2026-11-28T17:43:24.830Z",
-  "source_commit": "baa6cb62805c",
+  "recorded_at": "2026-11-28T18:15:26.020Z",
+  "source_commit": "9efb4265fafe",
   "contract_version": "1.2",
   "note": "Real responses from the Farhang API, replayed when no live API is set.",
   "samples": [
@@ -66,11 +66,11 @@
     ],
     "models": {
       "intent_model": "intent-tfidf",
-      "intent_sha256": "9c126c3190268abb21130dfac567641a2e5978a396995d24d0c31ab92fac6872"
+      "intent_sha256": "77aed1174404de19201d3ca645e297125fdb2f30bf8c22c1bdab856aa1315edf"
     },
     "contract_version": "1.2",
     "git_sha": "unknown",
-    "uptime_s": 12.461888099991484
+    "uptime_s": 9833.087920100079
   },
   "packs": {
     "packs": [
@@ -109,7 +109,7 @@
   },
   "responses": {
     "transfer": {
-      "message_id": "479c1365-b042-4866-b7db-ba93392d4545",
+      "message_id": "540f4801-7150-4e28-81d4-470f8dda012f",
       "pack_version": "ur-roman-en@1.0",
       "masked_text": "assalam o alaikum mere acc se 5k kat gaye easypaisa pe bheje the mila nhi, cnic <CNIC_1>",
       "normalised_text": "assalam o alaikum mere account se 5k kat gaye easypaisa par bheje the mila nahi , cnic <CNIC_1>",
@@ -445,15 +445,15 @@
       ],
       "intent": {
         "id": "transfer_failed",
-        "confidence": 0.672154,
+        "confidence": 0.672442,
         "alternatives": [
           [
-            "refund_request",
-            0.02372
+            "unauthorized_transaction",
+            0.023608
           ],
           [
-            "unauthorized_transaction",
-            0.023556
+            "fraud_report",
+            0.023398
           ]
         ]
       },
@@ -561,21 +561,21 @@
         ]
       ],
       "timing_ms": {
-        "ingest": 0.057,
-        "privacy": 0.105,
-        "tokenize": 0.137,
-        "lid": 1.979,
-        "normalise": 0.169,
-        "entities": 0.645,
-        "concepts": 1.178,
-        "intent": 2.637,
-        "route": 0.066,
-        "total": 7.145
+        "ingest": 0.997,
+        "privacy": 0.257,
+        "tokenize": 0.141,
+        "lid": 2.722,
+        "normalise": 0.132,
+        "entities": 0.518,
+        "concepts": 0.321,
+        "intent": 10.202,
+        "route": 0.082,
+        "total": 15.519
       },
       "contract_version": "1.2"
     },
     "fraud": {
-      "message_id": "77f50841-ccf6-455a-a479-ed061002c1e7",
+      "message_id": "205cf8f2-7054-45c6-a7ac-67afa8aae4eb",
       "pack_version": "ur-roman-en@1.0",
       "masked_text": "koi bank se bol raha tha otp batao warna account band ho jayega",
       "normalised_text": "koi bank se bol raha tha otp batao warna account band ho jayega",
@@ -805,34 +805,24 @@
         },
         {
           "id": "ACCOUNT",
-          "phrase": "account band",
+          "phrase": "account",
           "tokens": [
-            9,
-            10
-          ],
-          "weight": 1
-        },
-        {
-          "id": "FROZEN",
-          "phrase": "account band",
-          "tokens": [
-            9,
-            10
+            9
           ],
           "weight": 1
         }
       ],
       "intent": {
         "id": "fraud_report",
-        "confidence": 0.627802,
+        "confidence": 0.672708,
         "alternatives": [
           [
             "account_blocked",
-            0.13819
+            0.023395
           ],
           [
             "login_otp_issue",
-            0.018009
+            0.023379
           ]
         ]
       },
@@ -926,21 +916,9 @@
           1
         ],
         [
-          "account band",
+          "account",
           "ACCOUNT",
           "EXPRESSES",
-          1
-        ],
-        [
-          "account band",
-          "FROZEN",
-          "EXPRESSES",
-          1
-        ],
-        [
-          "ACCOUNT+FROZEN",
-          "account_blocked",
-          "SIGNALS",
           1
         ],
         [
@@ -957,21 +935,21 @@
         ]
       ],
       "timing_ms": {
-        "ingest": 0.043,
-        "privacy": 0.048,
-        "tokenize": 0.077,
-        "lid": 0.962,
-        "normalise": 0.066,
-        "entities": 0.342,
-        "concepts": 0.757,
-        "intent": 1.611,
-        "route": 0.008,
-        "total": 4.006
+        "ingest": 0.433,
+        "privacy": 0.792,
+        "tokenize": 0.079,
+        "lid": 2.859,
+        "normalise": 0.572,
+        "entities": 0.556,
+        "concepts": 0.768,
+        "intent": 6.651,
+        "route": 0.009,
+        "total": 12.892
       },
       "contract_version": "1.2"
     },
     "unseen": {
-      "message_id": "6622f906-e0fa-4a53-8290-0456e0a64898",
+      "message_id": "caa1a7fc-05d3-4122-ad96-976d7bda0de9",
       "pack_version": "ur-roman-en@1.0",
       "masked_text": "mere pyse kat gaye lekin transfer nahi hua",
       "normalised_text": "mere pyse kat gaye lekin transfer nahi hua",
@@ -1116,15 +1094,15 @@
       ],
       "intent": {
         "id": "transfer_failed",
-        "confidence": 0.996567,
+        "confidence": 0.999116,
         "alternatives": [
           [
             "unauthorized_transaction",
-            0.003251
+            0.000853
           ],
           [
             "out_of_scope",
-            0.000064
+            0.00002
           ]
         ]
       },
@@ -1190,21 +1168,21 @@
         ]
       ],
       "timing_ms": {
-        "ingest": 0.034,
-        "privacy": 0.042,
-        "tokenize": 0.046,
-        "lid": 0.602,
-        "normalise": 0.07,
-        "entities": 0.305,
-        "concepts": 0.676,
-        "intent": 2.132,
-        "route": 0.054,
-        "total": 4.046
+        "ingest": 0.03,
+        "privacy": 0.034,
+        "tokenize": 0.041,
+        "lid": 1.853,
+        "normalise": 0.434,
+        "entities": 0.276,
+        "concepts": 0.227,
+        "intent": 4.679,
+        "route": 0.024,
+        "total": 7.668
       },
       "contract_version": "1.2"
     },
     "card": {
-      "message_id": "a4107d3b-9e5d-47c8-b984-657b34574a3d",
+      "message_id": "5844a0e1-2aff-437b-86cd-e9d5a6d3d13e",
       "pack_version": "ur-roman-en@1.0",
       "masked_text": "please mera card block kar do, <PHONE_1> pe call karo",
       "normalised_text": "please mera card block kar do , <PHONE_1> par call karo",
@@ -1396,15 +1374,15 @@
       ],
       "intent": {
         "id": "card_block",
-        "confidence": 0.668069,
+        "confidence": 0.671033,
         "alternatives": [
           [
             "fraud_report",
-            0.025974
+            0.024193
           ],
           [
             "card_activation_pin",
-            0.024675
+            0.02418
           ]
         ]
       },
@@ -1462,21 +1440,21 @@
         ]
       ],
       "timing_ms": {
-        "ingest": 0.038,
-        "privacy": 0.063,
-        "tokenize": 0.052,
-        "lid": 1.359,
-        "normalise": 0.06,
-        "entities": 0.56,
-        "concepts": 1.127,
-        "intent": 2.14,
-        "route": 0.026,
-        "total": 5.578
+        "ingest": 0.036,
+        "privacy": 0.389,
+        "tokenize": 0.045,
+        "lid": 0.993,
+        "normalise": 0.045,
+        "entities": 0.282,
+        "concepts": 0.276,
+        "intent": 3.685,
+        "route": 0.019,
+        "total": 5.847
       },
       "contract_version": "1.2"
     },
     "vague": {
-      "message_id": "a7bee382-7d74-498f-b01f-abd43c5ce0f2",
+      "message_id": "9e3647d9-dcf8-44d3-a7a4-a87ca25b4468",
       "pack_version": "ur-roman-en@1.0",
       "masked_text": "mujhe app ke baare mein kuch poochna tha",
       "normalised_text": "mujhe app ke baray main kuch poochna tha",
@@ -1612,15 +1590,15 @@
       ],
       "intent": {
         "id": "out_of_scope",
-        "confidence": 0.989044,
+        "confidence": 0.994147,
         "alternatives": [
           [
             "unauthorized_transaction",
-            0.004079
+            0.002299
           ],
           [
             "statement_request",
-            0.002521
+            0.001398
           ]
         ]
       },
@@ -1637,15 +1615,15 @@
         "intents": [
           [
             "out_of_scope",
-            0.989044
+            0.994147
           ],
           [
             "unauthorized_transaction",
-            0.004079
+            0.002299
           ],
           [
             "statement_request",
-            0.002521
+            0.001398
           ]
         ],
         "entities": [],
@@ -1703,21 +1681,21 @@
         ]
       ],
       "timing_ms": {
-        "ingest": 0.046,
-        "privacy": 0.065,
-        "tokenize": 0.07,
-        "lid": 0.84,
-        "normalise": 0.095,
-        "entities": 0.473,
-        "concepts": 1.028,
-        "intent": 1.974,
-        "route": 0.027,
-        "total": 4.739
+        "ingest": 0.05,
+        "privacy": 0.972,
+        "tokenize": 0.073,
+        "lid": 0.724,
+        "normalise": 0.063,
+        "entities": 0.287,
+        "concepts": 0.249,
+        "intent": 2.499,
+        "route": 0.014,
+        "total": 5.023
       },
       "contract_version": "1.2"
     },
     "hinglish": {
-      "message_id": "b242024e-bb05-429a-9e70-364b72dfdf7e",
+      "message_id": "db28794f-3064-4058-8ff1-af7c9a99011f",
       "pack_version": "hi-roman-en@1.0",
       "masked_text": "mere account se paise kat gaye lekin mile nahi",
       "normalised_text": "mere account se paise kat gaye lekin mile nahi",
@@ -1896,15 +1874,15 @@
       ],
       "intent": {
         "id": "transfer_failed",
-        "confidence": 0.668472,
+        "confidence": 0.670517,
         "alternatives": [
           [
             "unauthorized_transaction",
-            0.026779
+            0.025289
           ],
           [
-            "refund_request",
-            0.024101
+            "account_blocked",
+            0.023562
           ]
         ]
       },
@@ -1998,22 +1976,22 @@
         ]
       ],
       "timing_ms": {
-        "ingest": 0.059,
-        "privacy": 0.06,
-        "tokenize": 0.075,
-        "lid": 1.058,
-        "normalise": 0.074,
-        "entities": 0.576,
-        "concepts": 0.578,
-        "intent": 1.901,
-        "route": 0.034,
-        "total": 4.539
+        "ingest": 0.053,
+        "privacy": 0.034,
+        "tokenize": 0.041,
+        "lid": 1.092,
+        "normalise": 0.079,
+        "entities": 0.389,
+        "concepts": 0.463,
+        "intent": 1.878,
+        "route": 0.022,
+        "total": 4.121
       },
       "contract_version": "1.2"
     }
   },
   "graph": {
-    "pese": {
+    "ur-roman-en::pese": {
       "surface": "pese",
       "pack": "ur-roman-en",
       "phonetic_key": "ps",
@@ -2074,12 +2052,6 @@
       ],
       "concepts": [
         {
-          "concept": "BALANCE",
-          "weight": 1,
-          "source": "seed",
-          "via": "kitne paise hain"
-        },
-        {
           "concept": "DEBITED",
           "weight": 1,
           "source": "seed",
@@ -2092,31 +2064,13 @@
           "via": "paise"
         },
         {
-          "concept": "NOT_RECEIVED",
-          "weight": 1,
-          "source": "seed",
-          "via": "paise nahi pohnche"
-        },
-        {
           "concept": "REFUND",
           "weight": 1,
           "source": "seed",
           "via": "paise wapas"
-        },
-        {
-          "concept": "TRANSFER",
-          "weight": 1,
-          "source": "seed",
-          "via": "paise bheje"
         }
       ],
       "intents": [
-        {
-          "intent": "balance_inquiry",
-          "concept_set": "BALANCE",
-          "role": "required",
-          "matched": true
-        },
         {
           "intent": "balance_inquiry",
           "concept_set": "MONEY",
@@ -2142,22 +2096,10 @@
           "matched": true
         },
         {
-          "intent": "refund_request",
-          "concept_set": "TRANSFER",
-          "role": "optional",
-          "matched": true
-        },
-        {
           "intent": "transfer_failed",
           "concept_set": "DEBITED+NOT_RECEIVED",
           "role": "required",
-          "matched": true
-        },
-        {
-          "intent": "transfer_failed",
-          "concept_set": "NOT_RECEIVED+TRANSFER",
-          "role": "required",
-          "matched": true
+          "matched": false
         },
         {
           "intent": "transfer_failed",
@@ -2170,7 +2112,7 @@
       "candidates": [],
       "truncated": false
     },
-    "pyse": {
+    "ur-roman-en::pyse": {
       "surface": "pyse",
       "pack": "ur-roman-en",
       "phonetic_key": "pys",
@@ -2182,7 +2124,7 @@
       "candidates": [],
       "truncated": false
     },
-    "nhi": {
+    "ur-roman-en::nhi": {
       "surface": "nhi",
       "pack": "ur-roman-en",
       "phonetic_key": "nh",
@@ -2264,13 +2206,7 @@
           "concept": "NOT_RECEIVED",
           "weight": 1,
           "source": "seed",
-          "via": "credit nahi hua"
-        },
-        {
-          "concept": "PIN",
-          "weight": 1,
-          "source": "seed",
-          "via": "code yaad nahi"
+          "via": "mila nahi"
         },
         {
           "concept": "UNAUTHORIZED",
@@ -2280,18 +2216,6 @@
         }
       ],
       "intents": [
-        {
-          "intent": "card_activation_pin",
-          "concept_set": "CARD+PIN",
-          "role": "required",
-          "matched": false
-        },
-        {
-          "intent": "fraud_report",
-          "concept_set": "ASKED_BY_CALLER+PIN",
-          "role": "required",
-          "matched": false
-        },
         {
           "intent": "login_otp_issue",
           "concept_set": "NOT_ARRIVING+OTP",
@@ -2326,12 +2250,2928 @@
       "translations": [],
       "candidates": [],
       "truncated": false
+    },
+    "ur-roman-en::alaikum": {
+      "surface": "alaikum",
+      "pack": "ur-roman-en",
+      "phonetic_key": "alkm",
+      "canonical": null,
+      "surfaces": [],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::mere": {
+      "surface": "mere",
+      "pack": "ur-roman-en",
+      "phonetic_key": "mr",
+      "canonical": {
+        "cluster": "UR:mere",
+        "text": "mere",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "mairay",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "meray",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mere",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mre",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::acc": {
+      "surface": "acc",
+      "pack": "ur-roman-en",
+      "phonetic_key": "acc",
+      "canonical": {
+        "cluster": "EN:account",
+        "text": "account",
+        "lid": "EN"
+      },
+      "surfaces": [
+        {
+          "surface": "acc",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "account",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "acount",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "akaunt",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "ACCOUNT",
+          "weight": 1,
+          "source": "seed",
+          "via": "account"
+        },
+        {
+          "concept": "BALANCE",
+          "weight": 1,
+          "source": "seed",
+          "via": "account balance"
+        },
+        {
+          "concept": "FROZEN",
+          "weight": 1,
+          "source": "seed",
+          "via": "account block ho gaya"
+        },
+        {
+          "concept": "STATEMENT",
+          "weight": 1,
+          "source": "seed",
+          "via": "account statement"
+        },
+        {
+          "concept": "WRONG_RECIPIENT",
+          "weight": 1,
+          "source": "seed",
+          "via": "galat account"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "account_blocked",
+          "concept_set": "ACCOUNT+FROZEN",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "balance_inquiry",
+          "concept_set": "BALANCE",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "balance_inquiry",
+          "concept_set": "ACCOUNT",
+          "role": "optional",
+          "matched": true
+        },
+        {
+          "intent": "refund_request",
+          "concept_set": "WRONG_RECIPIENT",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "statement_request",
+          "concept_set": "STATEMENT",
+          "role": "required",
+          "matched": true
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::account": {
+      "surface": "account",
+      "pack": "ur-roman-en",
+      "phonetic_key": "accnt",
+      "canonical": {
+        "cluster": "EN:account",
+        "text": "account",
+        "lid": "EN"
+      },
+      "surfaces": [
+        {
+          "surface": "acc",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "account",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "acount",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "akaunt",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "ACCOUNT",
+          "weight": 1,
+          "source": "seed",
+          "via": "account"
+        },
+        {
+          "concept": "BALANCE",
+          "weight": 1,
+          "source": "seed",
+          "via": "account balance"
+        },
+        {
+          "concept": "FROZEN",
+          "weight": 1,
+          "source": "seed",
+          "via": "account block ho gaya"
+        },
+        {
+          "concept": "STATEMENT",
+          "weight": 1,
+          "source": "seed",
+          "via": "account statement"
+        },
+        {
+          "concept": "WRONG_RECIPIENT",
+          "weight": 1,
+          "source": "seed",
+          "via": "galat account"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "account_blocked",
+          "concept_set": "ACCOUNT+FROZEN",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "balance_inquiry",
+          "concept_set": "BALANCE",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "balance_inquiry",
+          "concept_set": "ACCOUNT",
+          "role": "optional",
+          "matched": true
+        },
+        {
+          "intent": "refund_request",
+          "concept_set": "WRONG_RECIPIENT",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "statement_request",
+          "concept_set": "STATEMENT",
+          "role": "required",
+          "matched": true
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::se": {
+      "surface": "se",
+      "pack": "ur-roman-en",
+      "phonetic_key": "s",
+      "canonical": {
+        "cluster": "UR:se",
+        "text": "se",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "say",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "se",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "sey",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "sy",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "CALLER_CLAIMS_BANK",
+          "weight": 1,
+          "source": "seed",
+          "via": "bank se bol raha tha"
+        },
+        {
+          "concept": "WHY",
+          "weight": 1,
+          "source": "seed",
+          "via": "kis wajah se"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "account_blocked",
+          "concept_set": "WHY",
+          "role": "optional",
+          "matched": true
+        },
+        {
+          "intent": "charges_dispute",
+          "concept_set": "FEE+WHY",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+CALLER_CLAIMS_BANK",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::kat": {
+      "surface": "kat",
+      "pack": "ur-roman-en",
+      "phonetic_key": "kt",
+      "canonical": {
+        "cluster": "UR:kat",
+        "text": "kat",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "kat",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "katt",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "kt",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "DEBITED",
+          "weight": 1,
+          "source": "seed",
+          "via": "kat gaya"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "transfer_failed",
+          "concept_set": "DEBITED+NOT_RECEIVED",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::gaye": {
+      "surface": "gaye",
+      "pack": "ur-roman-en",
+      "phonetic_key": "g",
+      "canonical": {
+        "cluster": "UR:gaye",
+        "text": "gaye",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "gae",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "gaey",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "gay",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "gaye",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "gayee",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "DEBITED",
+          "weight": 1,
+          "source": "seed",
+          "via": "kat gaye"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "transfer_failed",
+          "concept_set": "DEBITED+NOT_RECEIVED",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::pe": {
+      "surface": "pe",
+      "pack": "ur-roman-en",
+      "phonetic_key": "p",
+      "canonical": {
+        "cluster": "UR:par",
+        "text": "par",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "par",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "pay",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "pe",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "per",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "pr",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "pur",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::par": {
+      "surface": "par",
+      "pack": "ur-roman-en",
+      "phonetic_key": "pr",
+      "canonical": {
+        "cluster": "UR:par",
+        "text": "par",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "par",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "pay",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "pe",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "per",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "pr",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "pur",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::bheje": {
+      "surface": "bheje",
+      "pack": "ur-roman-en",
+      "phonetic_key": "bj",
+      "canonical": {
+        "cluster": "UR:bheje",
+        "text": "bheje",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "bhaije",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "bhejay",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "bheje",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "bhje",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "TRANSFER",
+          "weight": 1,
+          "source": "seed",
+          "via": "bheje"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "refund_request",
+          "concept_set": "TRANSFER",
+          "role": "optional",
+          "matched": true
+        },
+        {
+          "intent": "transfer_failed",
+          "concept_set": "NOT_RECEIVED+TRANSFER",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::the": {
+      "surface": "the",
+      "pack": "ur-roman-en",
+      "phonetic_key": "t",
+      "canonical": {
+        "cluster": "UR:the",
+        "text": "the",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "thay",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "the",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::mila": {
+      "surface": "mila",
+      "pack": "ur-roman-en",
+      "phonetic_key": "ml",
+      "canonical": {
+        "cluster": "UR:mila",
+        "text": "mila",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "mela",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mila",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "milaa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mlaa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mulla",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "NOT_RECEIVED",
+          "weight": 1,
+          "source": "seed",
+          "via": "mila nahi"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "transfer_failed",
+          "concept_set": "DEBITED+NOT_RECEIVED",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "transfer_failed",
+          "concept_set": "NOT_RECEIVED+TRANSFER",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::nahi": {
+      "surface": "nahi",
+      "pack": "ur-roman-en",
+      "phonetic_key": "nh",
+      "canonical": {
+        "cluster": "UR:nahi",
+        "text": "nahi",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "nae",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "nahe",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "nahee",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "nahi",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "nahii",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "nahin",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "nai",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "nhi",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "ni",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "LOGIN",
+          "weight": 1,
+          "source": "seed",
+          "via": "login nahi ho raha"
+        },
+        {
+          "concept": "NOT_ARRIVING",
+          "weight": 1,
+          "source": "seed",
+          "via": "aa nahi raha"
+        },
+        {
+          "concept": "NOT_RECEIVED",
+          "weight": 1,
+          "source": "seed",
+          "via": "mila nahi"
+        },
+        {
+          "concept": "UNAUTHORIZED",
+          "weight": 1,
+          "source": "seed",
+          "via": "maine nahi bheja"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "login_otp_issue",
+          "concept_set": "NOT_ARRIVING+OTP",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "login_otp_issue",
+          "concept_set": "LOGIN",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "transfer_failed",
+          "concept_set": "DEBITED+NOT_RECEIVED",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "transfer_failed",
+          "concept_set": "NOT_RECEIVED+TRANSFER",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "unauthorized_transaction",
+          "concept_set": "UNAUTHORIZED",
+          "role": "required",
+          "matched": true
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::koi": {
+      "surface": "koi",
+      "pack": "ur-roman-en",
+      "phonetic_key": "k",
+      "canonical": {
+        "cluster": "UR:koi",
+        "text": "koi",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "koe",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "koi",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "koye",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "koyi",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::bank": {
+      "surface": "bank",
+      "pack": "ur-roman-en",
+      "phonetic_key": "bnk",
+      "canonical": {
+        "cluster": "EN:bank",
+        "text": "bank",
+        "lid": "EN"
+      },
+      "surfaces": [
+        {
+          "surface": "bank",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "CALLER_CLAIMS_BANK",
+          "weight": 1,
+          "source": "seed",
+          "via": "bank se bol raha tha"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+CALLER_CLAIMS_BANK",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::bol": {
+      "surface": "bol",
+      "pack": "ur-roman-en",
+      "phonetic_key": "bl",
+      "canonical": {
+        "cluster": "UR:bol",
+        "text": "bol",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "bol",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "CALLER_CLAIMS_BANK",
+          "weight": 1,
+          "source": "seed",
+          "via": "bank se bol raha tha"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+CALLER_CLAIMS_BANK",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::raha": {
+      "surface": "raha",
+      "pack": "ur-roman-en",
+      "phonetic_key": "rh",
+      "canonical": {
+        "cluster": "UR:raha",
+        "text": "raha",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "raha",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "rahaa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "rha",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "ASKED_BY_CALLER",
+          "weight": 1,
+          "source": "seed",
+          "via": "otp mang raha"
+        },
+        {
+          "concept": "CALLER_CLAIMS_BANK",
+          "weight": 1,
+          "source": "seed",
+          "via": "bank se bol raha tha"
+        },
+        {
+          "concept": "LOGIN",
+          "weight": 1,
+          "source": "seed",
+          "via": "login nahi ho raha"
+        },
+        {
+          "concept": "NOT_ARRIVING",
+          "weight": 1,
+          "source": "seed",
+          "via": "aa nahi raha"
+        },
+        {
+          "concept": "OTP",
+          "weight": 1,
+          "source": "seed",
+          "via": "otp mang raha"
+        },
+        {
+          "concept": "PIN",
+          "weight": 1,
+          "source": "seed",
+          "via": "pin mang raha"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "card_activation_pin",
+          "concept_set": "CARD+PIN",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+OTP",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+PIN",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+CALLER_CLAIMS_BANK",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "login_otp_issue",
+          "concept_set": "NOT_ARRIVING+OTP",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "login_otp_issue",
+          "concept_set": "LOGIN",
+          "role": "required",
+          "matched": true
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::tha": {
+      "surface": "tha",
+      "pack": "ur-roman-en",
+      "phonetic_key": "t",
+      "canonical": {
+        "cluster": "UR:tha",
+        "text": "tha",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "ta",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "taa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "tha",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "thaa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "CALLER_CLAIMS_BANK",
+          "weight": 1,
+          "source": "seed",
+          "via": "bank se bol raha tha"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+CALLER_CLAIMS_BANK",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::otp": {
+      "surface": "otp",
+      "pack": "ur-roman-en",
+      "phonetic_key": "otp",
+      "canonical": {
+        "cluster": "EN:otp",
+        "text": "otp",
+        "lid": "EN"
+      },
+      "surfaces": [
+        {
+          "surface": "otp",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "ASKED_BY_CALLER",
+          "weight": 1,
+          "source": "seed",
+          "via": "otp mang raha"
+        },
+        {
+          "concept": "OTP",
+          "weight": 1,
+          "source": "seed",
+          "via": "otp"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+OTP",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+PIN",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+CALLER_CLAIMS_BANK",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "login_otp_issue",
+          "concept_set": "NOT_ARRIVING+OTP",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::batao": {
+      "surface": "batao",
+      "pack": "ur-roman-en",
+      "phonetic_key": "bt",
+      "canonical": {
+        "cluster": "UR:batao",
+        "text": "batao",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "bataao",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "batado",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "batao",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "btao",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "ASKED_BY_CALLER",
+          "weight": 1,
+          "source": "seed",
+          "via": "otp batao"
+        },
+        {
+          "concept": "OTP",
+          "weight": 1,
+          "source": "seed",
+          "via": "otp batao"
+        },
+        {
+          "concept": "PIN",
+          "weight": 1,
+          "source": "seed",
+          "via": "pin batao"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "card_activation_pin",
+          "concept_set": "CARD+PIN",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+OTP",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+PIN",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+CALLER_CLAIMS_BANK",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "login_otp_issue",
+          "concept_set": "NOT_ARRIVING+OTP",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::warna": {
+      "surface": "warna",
+      "pack": "ur-roman-en",
+      "phonetic_key": "vrn",
+      "canonical": {
+        "cluster": "UR:warna",
+        "text": "warna",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "warna",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "warnaa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "wrna",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::band": {
+      "surface": "band",
+      "pack": "ur-roman-en",
+      "phonetic_key": "bnd",
+      "canonical": {
+        "cluster": "UR:band",
+        "text": "band",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "band",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "bandh",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "bnd",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "bund",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "BLOCK",
+          "weight": 1,
+          "source": "seed",
+          "via": "band kar do"
+        },
+        {
+          "concept": "FROZEN",
+          "weight": 1,
+          "source": "seed",
+          "via": "band ho gaya"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "account_blocked",
+          "concept_set": "ACCOUNT+FROZEN",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "card_block",
+          "concept_set": "BLOCK+CARD",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::ho": {
+      "surface": "ho",
+      "pack": "ur-roman-en",
+      "phonetic_key": "h",
+      "canonical": {
+        "cluster": "UR:ho",
+        "text": "ho",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "ho",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "hoo",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "FROZEN",
+          "weight": 1,
+          "source": "seed",
+          "via": "account block ho gaya"
+        },
+        {
+          "concept": "LOGIN",
+          "weight": 1,
+          "source": "seed",
+          "via": "login nahi ho raha"
+        },
+        {
+          "concept": "LOST",
+          "weight": 1,
+          "source": "seed",
+          "via": "chori ho gaya"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "account_blocked",
+          "concept_set": "ACCOUNT+FROZEN",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "card_block",
+          "concept_set": "CARD+LOST",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "login_otp_issue",
+          "concept_set": "LOGIN",
+          "role": "required",
+          "matched": true
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::jayega": {
+      "surface": "jayega",
+      "pack": "ur-roman-en",
+      "phonetic_key": "jg",
+      "canonical": {
+        "cluster": "UR:jayega",
+        "text": "jayega",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "jaega",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "jayega",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "jayegaa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "jyega",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::lekin": {
+      "surface": "lekin",
+      "pack": "ur-roman-en",
+      "phonetic_key": "lkn",
+      "canonical": {
+        "cluster": "UR:lekin",
+        "text": "lekin",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "laikin",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "laken",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "lakin",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "lekin",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "lkn",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::transfer": {
+      "surface": "transfer",
+      "pack": "ur-roman-en",
+      "phonetic_key": "trnsfr",
+      "canonical": {
+        "cluster": "EN:transfer",
+        "text": "transfer",
+        "lid": "EN"
+      },
+      "surfaces": [
+        {
+          "surface": "tarnsfer",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "transfer",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "transfr",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "trnsfr",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "TRANSFER",
+          "weight": 1,
+          "source": "seed",
+          "via": "transfer"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "refund_request",
+          "concept_set": "TRANSFER",
+          "role": "optional",
+          "matched": true
+        },
+        {
+          "intent": "transfer_failed",
+          "concept_set": "NOT_RECEIVED+TRANSFER",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::hua": {
+      "surface": "hua",
+      "pack": "ur-roman-en",
+      "phonetic_key": "h",
+      "canonical": {
+        "cluster": "UR:hua",
+        "text": "hua",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "hoa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "howa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "hua",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "huaa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "huwa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "PENDING",
+          "weight": 1,
+          "source": "seed",
+          "via": "atka hua"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "bill_payment_issue",
+          "concept_set": "BILL+PENDING",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::please": {
+      "surface": "please",
+      "pack": "ur-roman-en",
+      "phonetic_key": "pls",
+      "canonical": {
+        "cluster": "EN:please",
+        "text": "please",
+        "lid": "EN"
+      },
+      "surfaces": [
+        {
+          "surface": "please",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "pls",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "plss",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "plz",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::mera": {
+      "surface": "mera",
+      "pack": "ur-roman-en",
+      "phonetic_key": "mr",
+      "canonical": {
+        "cluster": "UR:mera",
+        "text": "mera",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "mairaa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mera",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "meraa",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "meraah",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mra",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::card": {
+      "surface": "card",
+      "pack": "ur-roman-en",
+      "phonetic_key": "crd",
+      "canonical": {
+        "cluster": "EN:card",
+        "text": "card",
+        "lid": "EN"
+      },
+      "surfaces": [
+        {
+          "surface": "card",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "CARD",
+          "weight": 1,
+          "source": "seed",
+          "via": "card"
+        },
+        {
+          "concept": "PIN",
+          "weight": 1,
+          "source": "seed",
+          "via": "card pin"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "card_activation_pin",
+          "concept_set": "CARD+PIN",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "card_activation_pin",
+          "concept_set": "ACTIVATE+CARD",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "card_block",
+          "concept_set": "BLOCK+CARD",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "card_block",
+          "concept_set": "CARD+LOST",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+PIN",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::block": {
+      "surface": "block",
+      "pack": "ur-roman-en",
+      "phonetic_key": "blck",
+      "canonical": {
+        "cluster": "EN:block",
+        "text": "block",
+        "lid": "EN"
+      },
+      "surfaces": [
+        {
+          "surface": "blck",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "bloc",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "block",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "blok",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "BLOCK",
+          "weight": 1,
+          "source": "seed",
+          "via": "block"
+        },
+        {
+          "concept": "FROZEN",
+          "weight": 1,
+          "source": "seed",
+          "via": "account block ho gaya"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "account_blocked",
+          "concept_set": "ACCOUNT+FROZEN",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "card_block",
+          "concept_set": "BLOCK+CARD",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::kar": {
+      "surface": "kar",
+      "pack": "ur-roman-en",
+      "phonetic_key": "kr",
+      "canonical": {
+        "cluster": "UR:kar",
+        "text": "kar",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "kar",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "karr",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "kr",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "BLOCK",
+          "weight": 1,
+          "source": "seed",
+          "via": "band kar do"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "card_block",
+          "concept_set": "BLOCK+CARD",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::do": {
+      "surface": "do",
+      "pack": "ur-roman-en",
+      "phonetic_key": "d",
+      "canonical": {
+        "cluster": "UR:do",
+        "text": "do",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "do",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "doo",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "BLOCK",
+          "weight": 1,
+          "source": "seed",
+          "via": "band kar do"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "card_block",
+          "concept_set": "BLOCK+CARD",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::call": {
+      "surface": "call",
+      "pack": "ur-roman-en",
+      "phonetic_key": "cll",
+      "canonical": null,
+      "surfaces": [],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::karo": {
+      "surface": "karo",
+      "pack": "ur-roman-en",
+      "phonetic_key": "kr",
+      "canonical": {
+        "cluster": "UR:karo",
+        "text": "karo",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "karo",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "karoo",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "kro",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "krooo",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::mujhe": {
+      "surface": "mujhe",
+      "pack": "ur-roman-en",
+      "phonetic_key": "mjh",
+      "canonical": {
+        "cluster": "UR:mujhe",
+        "text": "mujhe",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "mje",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mjhe",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mjhy",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mjy",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mujhay",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mujhe",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mujhy",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::app": {
+      "surface": "app",
+      "pack": "ur-roman-en",
+      "phonetic_key": "app",
+      "canonical": {
+        "cluster": "EN:app",
+        "text": "app",
+        "lid": "EN"
+      },
+      "surfaces": [
+        {
+          "surface": "app",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "APP",
+          "weight": 1,
+          "source": "seed",
+          "via": "app"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "login_otp_issue",
+          "concept_set": "APP",
+          "role": "optional",
+          "matched": true
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::ke": {
+      "surface": "ke",
+      "pack": "ur-roman-en",
+      "phonetic_key": "k",
+      "canonical": {
+        "cluster": "UR:ke",
+        "text": "ke",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "kay",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "ke",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "UNAUTHORIZED",
+          "weight": 1,
+          "source": "seed",
+          "via": "meri ijazat ke baghair"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "unauthorized_transaction",
+          "concept_set": "UNAUTHORIZED",
+          "role": "required",
+          "matched": true
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::baare": {
+      "surface": "baare",
+      "pack": "ur-roman-en",
+      "phonetic_key": "br",
+      "canonical": {
+        "cluster": "UR:baray",
+        "text": "baray",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "baaray",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "baare",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "baray",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "bare",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "barey",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::baray": {
+      "surface": "baray",
+      "pack": "ur-roman-en",
+      "phonetic_key": "br",
+      "canonical": {
+        "cluster": "UR:baray",
+        "text": "baray",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "baaray",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "baare",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "baray",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "bare",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "barey",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::mein": {
+      "surface": "mein",
+      "pack": "ur-roman-en",
+      "phonetic_key": "mn",
+      "canonical": {
+        "cluster": "UR:main",
+        "text": "main",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "mae",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mai",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "main",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "me",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mein",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mn",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::main": {
+      "surface": "main",
+      "pack": "ur-roman-en",
+      "phonetic_key": "mn",
+      "canonical": {
+        "cluster": "UR:main",
+        "text": "main",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "mae",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mai",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "main",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "me",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mein",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mn",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::kuch": {
+      "surface": "kuch",
+      "pack": "ur-roman-en",
+      "phonetic_key": "kc",
+      "canonical": {
+        "cluster": "UR:kuch",
+        "text": "kuch",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "kuch",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "kuchh",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "ur-roman-en::poochna": {
+      "surface": "poochna",
+      "pack": "ur-roman-en",
+      "phonetic_key": "pcn",
+      "canonical": null,
+      "surfaces": [],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "hi-roman-en::mere": {
+      "surface": "mere",
+      "pack": "hi-roman-en",
+      "phonetic_key": "mr",
+      "canonical": {
+        "cluster": "UR:mere",
+        "text": "mere",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "meray",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "mere",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "hi-roman-en::account": {
+      "surface": "account",
+      "pack": "hi-roman-en",
+      "phonetic_key": "accnt",
+      "canonical": {
+        "cluster": "EN:account",
+        "text": "account",
+        "lid": "EN"
+      },
+      "surfaces": [
+        {
+          "surface": "account",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "ACCOUNT",
+          "weight": 1,
+          "source": "seed",
+          "via": "account"
+        },
+        {
+          "concept": "BALANCE",
+          "weight": 1,
+          "source": "seed",
+          "via": "account balance"
+        },
+        {
+          "concept": "FROZEN",
+          "weight": 1,
+          "source": "seed",
+          "via": "account band hai"
+        },
+        {
+          "concept": "STATEMENT",
+          "weight": 1,
+          "source": "seed",
+          "via": "account statement"
+        },
+        {
+          "concept": "WRONG_RECIPIENT",
+          "weight": 1,
+          "source": "seed",
+          "via": "galat account mein bheja"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "account_blocked",
+          "concept_set": "ACCOUNT+FROZEN",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "balance_inquiry",
+          "concept_set": "BALANCE",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "balance_inquiry",
+          "concept_set": "ACCOUNT",
+          "role": "optional",
+          "matched": true
+        },
+        {
+          "intent": "refund_request",
+          "concept_set": "WRONG_RECIPIENT",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "statement_request",
+          "concept_set": "STATEMENT",
+          "role": "required",
+          "matched": true
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "hi-roman-en::se": {
+      "surface": "se",
+      "pack": "hi-roman-en",
+      "phonetic_key": "s",
+      "canonical": {
+        "cluster": "UR:se",
+        "text": "se",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "se",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "sey",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "CALLER_CLAIMS_BANK",
+          "weight": 1,
+          "source": "seed",
+          "via": "bank se bol raha"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "fraud_report",
+          "concept_set": "ASKED_BY_CALLER+CALLER_CLAIMS_BANK",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "hi-roman-en::paise": {
+      "surface": "paise",
+      "pack": "hi-roman-en",
+      "phonetic_key": "ps",
+      "canonical": {
+        "cluster": "UR:paise",
+        "text": "paise",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "paisay",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "paise",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "pesay",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "pese",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "pesy",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "MONEY",
+          "weight": 1,
+          "source": "seed",
+          "via": "paise"
+        },
+        {
+          "concept": "REFUND",
+          "weight": 1,
+          "source": "seed",
+          "via": "paise wapas"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "balance_inquiry",
+          "concept_set": "MONEY",
+          "role": "optional",
+          "matched": true
+        },
+        {
+          "intent": "charges_dispute",
+          "concept_set": "MONEY",
+          "role": "optional",
+          "matched": true
+        },
+        {
+          "intent": "refund_request",
+          "concept_set": "REFUND",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "refund_request",
+          "concept_set": "MONEY",
+          "role": "optional",
+          "matched": true
+        },
+        {
+          "intent": "transfer_failed",
+          "concept_set": "MONEY",
+          "role": "optional",
+          "matched": true
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "hi-roman-en::kat": {
+      "surface": "kat",
+      "pack": "hi-roman-en",
+      "phonetic_key": "kt",
+      "canonical": {
+        "cluster": "UR:kat",
+        "text": "kat",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "kaat",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "kat",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "kt",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "DEBITED",
+          "weight": 1,
+          "source": "seed",
+          "via": "kat gaye hain"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "transfer_failed",
+          "concept_set": "DEBITED+NOT_RECEIVED",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "hi-roman-en::gaye": {
+      "surface": "gaye",
+      "pack": "hi-roman-en",
+      "phonetic_key": "g",
+      "canonical": {
+        "cluster": "UR:gaye",
+        "text": "gaye",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "gae",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "gaye",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "gye",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "DEBITED",
+          "weight": 1,
+          "source": "seed",
+          "via": "kat gaye hain"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "transfer_failed",
+          "concept_set": "DEBITED+NOT_RECEIVED",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "hi-roman-en::lekin": {
+      "surface": "lekin",
+      "pack": "hi-roman-en",
+      "phonetic_key": "lkn",
+      "canonical": {
+        "cluster": "UR:lekin",
+        "text": "lekin",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "leken",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "lekin",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [],
+      "intents": [],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "hi-roman-en::mile": {
+      "surface": "mile",
+      "pack": "hi-roman-en",
+      "phonetic_key": "ml",
+      "canonical": {
+        "cluster": "UR:mile",
+        "text": "mile",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "mile",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "NOT_RECEIVED",
+          "weight": 1,
+          "source": "seed",
+          "via": "mile nahi"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "transfer_failed",
+          "concept_set": "DEBITED+NOT_RECEIVED",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "transfer_failed",
+          "concept_set": "NOT_RECEIVED+TRANSFER",
+          "role": "required",
+          "matched": false
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
+    },
+    "hi-roman-en::nahi": {
+      "surface": "nahi",
+      "pack": "hi-roman-en",
+      "phonetic_key": "nh",
+      "canonical": {
+        "cluster": "UR:nahi",
+        "text": "nahi",
+        "lid": "UR"
+      },
+      "surfaces": [
+        {
+          "surface": "nae",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "nahi",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "nahii",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "nahin",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "nai",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        },
+        {
+          "surface": "nhi",
+          "freq": 1,
+          "source": "seed",
+          "weight": 1
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "NOT_ARRIVING",
+          "weight": 1,
+          "source": "seed",
+          "via": "aa nahi raha"
+        },
+        {
+          "concept": "NOT_RECEIVED",
+          "weight": 1,
+          "source": "seed",
+          "via": "prapt nahi hua"
+        },
+        {
+          "concept": "TRANSACTION",
+          "weight": 1,
+          "source": "seed",
+          "via": "maine bhugtan nahi kiya"
+        },
+        {
+          "concept": "UNAUTHORIZED",
+          "weight": 1,
+          "source": "seed",
+          "via": "maine bhugtan nahi kiya"
+        }
+      ],
+      "intents": [
+        {
+          "intent": "login_otp_issue",
+          "concept_set": "NOT_ARRIVING+OTP",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "transfer_failed",
+          "concept_set": "DEBITED+NOT_RECEIVED",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "transfer_failed",
+          "concept_set": "NOT_RECEIVED+TRANSFER",
+          "role": "required",
+          "matched": false
+        },
+        {
+          "intent": "unauthorized_transaction",
+          "concept_set": "UNAUTHORIZED",
+          "role": "required",
+          "matched": true
+        },
+        {
+          "intent": "unauthorized_transaction",
+          "concept_set": "TRANSACTION",
+          "role": "optional",
+          "matched": true
+        }
+      ],
+      "translations": [],
+      "candidates": [],
+      "truncated": false
     }
   },
   "review": {
     "items": [
       {
-        "message_id": "479c1365-b042-4866-b7db-ba93392d4545",
+        "message_id": "ef24943f-c39d-4e7b-b433-65035bd7789f",
         "pack": "ur-roman-en",
         "masked_text": "assalam o alaikum mere acc se 5k kat gaye easypaisa pe bheje the mila nhi, cnic <CNIC_1>",
         "normalised_text": "assalam o alaikum mere account se 5k kat gaye easypaisa par bheje the mila nahi , cnic <CNIC_1>",
@@ -2351,22 +5191,127 @@
         "top3": [
           {
             "intent": "transfer_failed",
-            "confidence": 0.672154
-          },
-          {
-            "intent": "refund_request",
-            "confidence": 0.02372
+            "confidence": 0.672442
           },
           {
             "intent": "unauthorized_transaction",
-            "confidence": 0.023556
+            "confidence": 0.023608
+          },
+          {
+            "intent": "fraud_report",
+            "confidence": 0.023398
           }
         ],
         "status": "open",
-        "created_at": "2026-11-28T22:43:24.737839+05:00"
+        "created_at": "2026-11-28T20:33:30.838793+05:00"
       },
       {
-        "message_id": "6622f906-e0fa-4a53-8290-0456e0a64898",
+        "message_id": "9addd336-497b-41ff-9ddb-48bf44ea683c",
+        "pack": "ur-roman-en",
+        "masked_text": "assalam o alaikum mere acc se 5k kat gaye easypaisa pe bheje the mila nhi, cnic <CNIC_1>",
+        "normalised_text": "assalam o alaikum mere account se 5k kat gaye easypaisa par bheje the mila nahi , cnic <CNIC_1>",
+        "flagged_tokens": [
+          {
+            "idx": 2,
+            "text": "alaikum",
+            "lid": "UR",
+            "norm": "alaikum",
+            "cluster": null,
+            "score": 0,
+            "method": "unknown_variant",
+            "start": 10,
+            "end": 17
+          }
+        ],
+        "top3": [
+          {
+            "intent": "transfer_failed",
+            "confidence": 0.672442
+          },
+          {
+            "intent": "unauthorized_transaction",
+            "confidence": 0.023608
+          },
+          {
+            "intent": "fraud_report",
+            "confidence": 0.023398
+          }
+        ],
+        "status": "open",
+        "created_at": "2026-11-28T20:35:41.160770+05:00"
+      },
+      {
+        "message_id": "fec2e3eb-6618-4888-a172-7087e8d7f81d",
+        "pack": "ur-roman-en",
+        "masked_text": "assalam o alaikum mere acc se 5k kat gaye easypaisa pe bheje the mila nhi, cnic <CNIC_1>",
+        "normalised_text": "assalam o alaikum mere account se 5k kat gaye easypaisa par bheje the mila nahi , cnic <CNIC_1>",
+        "flagged_tokens": [
+          {
+            "idx": 2,
+            "text": "alaikum",
+            "lid": "UR",
+            "norm": "alaikum",
+            "cluster": null,
+            "score": 0,
+            "method": "unknown_variant",
+            "start": 10,
+            "end": 17
+          }
+        ],
+        "top3": [
+          {
+            "intent": "transfer_failed",
+            "confidence": 0.672442
+          },
+          {
+            "intent": "unauthorized_transaction",
+            "confidence": 0.023608
+          },
+          {
+            "intent": "fraud_report",
+            "confidence": 0.023398
+          }
+        ],
+        "status": "open",
+        "created_at": "2026-11-28T20:35:42.863795+05:00"
+      },
+      {
+        "message_id": "540f4801-7150-4e28-81d4-470f8dda012f",
+        "pack": "ur-roman-en",
+        "masked_text": "assalam o alaikum mere acc se 5k kat gaye easypaisa pe bheje the mila nhi, cnic <CNIC_1>",
+        "normalised_text": "assalam o alaikum mere account se 5k kat gaye easypaisa par bheje the mila nahi , cnic <CNIC_1>",
+        "flagged_tokens": [
+          {
+            "idx": 2,
+            "text": "alaikum",
+            "lid": "UR",
+            "norm": "alaikum",
+            "cluster": null,
+            "score": 0,
+            "method": "unknown_variant",
+            "start": 10,
+            "end": 17
+          }
+        ],
+        "top3": [
+          {
+            "intent": "transfer_failed",
+            "confidence": 0.672442
+          },
+          {
+            "intent": "unauthorized_transaction",
+            "confidence": 0.023608
+          },
+          {
+            "intent": "fraud_report",
+            "confidence": 0.023398
+          }
+        ],
+        "status": "open",
+        "created_at": "2026-11-28T23:15:25.863364+05:00"
+      },
+      {
+        "message_id": "caa1a7fc-05d3-4122-ad96-976d7bda0de9",
         "pack": "ur-roman-en",
         "masked_text": "mere pyse kat gaye lekin transfer nahi hua",
         "normalised_text": "mere pyse kat gaye lekin transfer nahi hua",
@@ -2386,22 +5331,22 @@
         "top3": [
           {
             "intent": "transfer_failed",
-            "confidence": 0.996567
+            "confidence": 0.999116
           },
           {
             "intent": "unauthorized_transaction",
-            "confidence": 0.003251
+            "confidence": 0.000853
           },
           {
             "intent": "out_of_scope",
-            "confidence": 0.000064
+            "confidence": 0.00002
           }
         ],
         "status": "open",
-        "created_at": "2026-11-28T22:43:24.759773+05:00"
+        "created_at": "2026-11-28T23:15:25.894071+05:00"
       },
       {
-        "message_id": "a7bee382-7d74-498f-b01f-abd43c5ce0f2",
+        "message_id": "9e3647d9-dcf8-44d3-a7a4-a87ca25b4468",
         "pack": "ur-roman-en",
         "masked_text": "mujhe app ke baare mein kuch poochna tha",
         "normalised_text": "mujhe app ke baray main kuch poochna tha",
@@ -2421,19 +5366,19 @@
         "top3": [
           {
             "intent": "out_of_scope",
-            "confidence": 0.989044
+            "confidence": 0.994147
           },
           {
             "intent": "unauthorized_transaction",
-            "confidence": 0.004079
+            "confidence": 0.002299
           },
           {
             "intent": "statement_request",
-            "confidence": 0.002521
+            "confidence": 0.001398
           }
         ],
         "status": "open",
-        "created_at": "2026-11-28T22:43:24.780380+05:00"
+        "created_at": "2026-11-28T23:15:25.913851+05:00"
       }
     ]
   },
@@ -2450,7 +5395,7 @@
     "body": {
       "error": "not_found",
       "detail": "Benchmark results are unavailable",
-      "request_id": "5a3b90a1-e797-4df4-aac9-00eaa3c93dc4"
+      "request_id": "cebca29a-de66-4967-9d13-854ea83ad28e"
     }
   }
 }

@@ -67,11 +67,32 @@ const responses = {};
 for (const sample of samples) {
   responses[sample.id] = await understand(sample);
 }
-const graph = {};
-for (const surface of ["pese", "pyse", "nhi"]) {
-  graph[surface] = (await getJson("/v1/graph/explain?surface=" + surface + "&pack=ur-roman-en")).body;
-}
 const review = await getJson("/v1/review?pack=ur-roman-en&status=open");
+
+// Record a neighbourhood for every surface the UI can reach: the spellings in the
+// samples, their canonical forms, and the tokens flagged in the review queue.
+const surfaceKeys = new Map();
+function addSurface(pack, surface) {
+  if (!surface || !String(surface).trim()) return;
+  surfaceKeys.set(`${pack}::${surface}`, [pack, surface]);
+}
+for (const surface of ["pese", "pyse", "nhi"]) addSurface("ur-roman-en", surface);
+for (const sample of samples) {
+  const response = responses[sample.id];
+  for (const token of response.tokens || []) {
+    if (token.lid === "OTH") continue;
+    addSurface(sample.pack, token.t);
+    addSurface(sample.pack, token.norm);
+  }
+}
+for (const item of review.body.items || []) {
+  for (const token of item.flagged_tokens || []) addSurface(item.pack, token.text);
+}
+const graph = {};
+for (const [key, [pack, surface]] of surfaceKeys) {
+  const query = "surface=" + encodeURIComponent(surface) + "&pack=" + encodeURIComponent(pack);
+  graph[key] = (await getJson("/v1/graph/explain?" + query)).body;
+}
 const insights = await getJson("/v1/insights?pack=ur-roman-en");
 const benchmark = await getJson("/v1/benchmark");
 
