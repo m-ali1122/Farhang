@@ -15,18 +15,24 @@ contact details were collected; each response row gets a random 4-character writ
    the canary values (1 replacement) -> `messages_raw.jsonl` (348 messages, 25 writers).
 3. Label review -> `curation.tsv`: every drop or relabel with its reason (57 dropped: survey-style
    answers from 4 respondents who misread the form, copied prompt text, unlabelable fragments;
-   6 relabelled to the intent the message actually expresses). Applied by `data/curate.py` ->
+   15 relabelled, incl. adjudication). Applied by `data/curate.py` ->
    `messages.jsonl` (291 messages, 24 writers). `prompt_copy` marks messages that near-copy the
    scenario prompt (difflib ratio >= 0.8; 57 messages).
 4. `data/splits.py --lang ur --fractions 0.50 0.15 0.35` -> `data/splits/ur/` (writer-disjoint):
-   train 149 messages / 11 writers, dev 42 / 5, test 72 / 7. Prompt copies are removed from test
+   train 149 messages / 11 writers, dev 42 / 5, test 72 / 7 (3-7 per intent in test). Prompt copies are removed from test
    (27), never moved to another split. Manifest with writers, counts and digests in
    `data/splits/ur/manifest.json`.
 
 **Labels:** intent = the scenario the message was written for, unless relabelled in
 `curation.tsv`; urgency = the intent default (fraud and unauthorised transactions CRITICAL). The
-review was done by the integrator against `data/guidelines.md`; a second annotator has not yet
-checked them (no agreement figure). Token-level language labels were not collected.
+guidelines were signed off by the owner on 2026-11-28. Labels were reviewed by the integrator; a
+**blind second annotator** (Codex, given only the message texts in random order and the guidelines)
+labelled all 291 messages independently (`annotator2_labels.tsv`). Agreement before adjudication:
+**0.938 raw, Cohen's kappa 0.934** (n = 291). The 18 disagreements were resolved with the
+guidelines' tie-breaks: 10 changed to the second annotator's label, 8 kept (recorded in
+`curation.tsv`). Both annotators are not native-speaker humans' independent judgements of
+customer intent; treat the kappa as label consistency, not ground truth. Token-level language
+labels were not collected.
 
 **Limitations:** small (7 test writers, 3-4 messages per intent in test, so confidence intervals
 are wide); written to scenario prompts, so it estimates performance on this collection protocol,

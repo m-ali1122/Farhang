@@ -1,0 +1,292 @@
+msg_id	intent	confidence	note
+ur-000194	unauthorized_transaction	high	
+ur-000145	balance_inquiry	high	
+ur-000005	refund_request	high	
+ur-000116	transfer_failed	medium	Payment type unclear; bill_payment_issue possible
+ur-000122	account_blocked	high	
+ur-000188	balance_inquiry	high	
+ur-000168	login_otp_issue	high	
+ur-000214	statement_request	high	
+ur-000038	complaint_status	high	
+ur-000029	card_activation_pin	high	
+ur-000074	refund_request	high	
+ur-000079	bill_payment_issue	high	
+ur-000161	transfer_failed	high	
+ur-000166	unauthorized_transaction	high	
+ur-000305	transfer_failed	high	
+ur-000197	bill_payment_issue	high	
+ur-000264	refund_request	high	
+ur-000069	out_of_scope	low	Meaning unclear; talk_to_human possible
+ur-000057	out_of_scope	low	Issue unspecified; charges_dispute possible
+ur-000113	talk_to_human	high	
+ur-000056	balance_inquiry	high	
+ur-000311	account_blocked	high	
+ur-000173	balance_inquiry	high	
+ur-000171	statement_request	high	
+ur-000275	balance_inquiry	high	
+ur-000160	balance_inquiry	high	
+ur-000049	login_otp_issue	high	
+ur-000201	talk_to_human	high	
+ur-000110	charges_dispute	high	
+ur-000279	refund_request	high	
+ur-000078	login_otp_issue	high	
+ur-000205	card_block	high	
+ur-000120	fraud_report	high	
+ur-000030	refund_request	high	
+ur-000043	out_of_scope	medium	Account closure or card loss; card_block possible
+ur-000098	talk_to_human	high	
+ur-000341	account_blocked	high	
+ur-000230	out_of_scope	low	Request unspecified; complaint_status possible
+ur-000226	login_otp_issue	high	
+ur-000297	login_otp_issue	medium	OTP purpose unspecified; out_of_scope possible
+ur-000140	charges_dispute	high	
+ur-000183	unauthorized_transaction	medium	Unagreed charge; charges_dispute possible
+ur-000325	unauthorized_transaction	high	
+ur-000068	out_of_scope	low	Complaint action unspecified; complaint_status possible
+ur-000174	transfer_failed	medium	Sent item unspecified; out_of_scope possible
+ur-000125	charges_dispute	medium	Deduction type unclear; out_of_scope possible
+ur-000323	refund_request	high	
+ur-000282	account_blocked	high	
+ur-000109	bill_payment_issue	high	
+ur-000217	out_of_scope	high	
+ur-000088	card_activation_pin	high	
+ur-000213	unauthorized_transaction	medium	Unrecognized deduction; charges_dispute possible
+ur-000042	transfer_failed	high	
+ur-000151	unauthorized_transaction	high	
+ur-000137	account_blocked	high	
+ur-000091	unauthorized_transaction	high	
+ur-000060	out_of_scope	low	Redraw unclear; refund_request possible
+ur-000036	charges_dispute	high	
+ur-000189	transfer_failed	high	
+ur-000051	charges_dispute	high	
+ur-000024	talk_to_human	medium	Generic request to speak; out_of_scope possible
+ur-000087	card_block	high	
+ur-000062	out_of_scope	low	Wrong transaction unspecified; refund_request possible
+ur-000157	complaint_status	high	
+ur-000202	out_of_scope	low	Work unspecified; complaint_status possible
+ur-000012	complaint_status	medium	Recheck prior complaint; underlying issue unspecified
+ur-000149	refund_request	high	
+ur-000138	login_otp_issue	high	
+ur-000170	charges_dispute	high	
+ur-000204	transfer_failed	high	
+ur-000310	unauthorized_transaction	high	
+ur-000278	card_activation_pin	high	
+ur-000142	complaint_status	high	
+ur-000104	refund_request	high	
+ur-000003	card_block	high	
+ur-000070	balance_inquiry	high	
+ur-000303	out_of_scope	high	
+ur-000089	refund_request	high	
+ur-000196	login_otp_issue	medium	OTP purpose unspecified; out_of_scope possible
+ur-000117	card_block	high	
+ur-000283	login_otp_issue	medium	Waiting for OTP; out_of_scope possible
+ur-000329	charges_dispute	high	
+ur-000221	card_activation_pin	high	
+ur-000041	balance_inquiry	high	
+ur-000090	fraud_report	high	
+ur-000127	complaint_status	high	
+ur-000147	card_block	high	
+ur-000268	login_otp_issue	low	OTP sharing unclear; fraud_report possible
+ur-000322	card_activation_pin	high	
+ur-000175	card_block	high	
+ur-000339	fraud_report	high	
+ur-000108	login_otp_issue	high	
+ur-000347	talk_to_human	high	
+ur-000336	card_block	high	
+ur-000135	fraud_report	high	
+ur-000203	balance_inquiry	high	
+ur-000156	statement_request	high	
+ur-000342	login_otp_issue	medium	OTP purpose unspecified; out_of_scope possible
+ur-000314	charges_dispute	high	
+ur-000133	card_activation_pin	high	
+ur-000010	out_of_scope	low	Deduction unexplained; charges_dispute possible
+ur-000210	account_blocked	high	
+ur-000082	complaint_status	high	
+ur-000143	talk_to_human	high	
+ur-000013	talk_to_human	high	
+ur-000320	transfer_failed	high	
+ur-000219	out_of_scope	low	Transaction problem unspecified; transfer_failed possible
+ur-000285	statement_request	low	Receipts versus history; out_of_scope possible
+ur-000001	balance_inquiry	high	
+ur-000343	bill_payment_issue	high	
+ur-000007	account_blocked	high	
+ur-000265	fraud_report	medium	Suspected scam OTP; login_otp_issue possible
+ur-000182	out_of_scope	low	Payment type unspecified; bill_payment_issue possible
+ur-000015	balance_inquiry	high	
+ur-000167	account_blocked	high	
+ur-000059	card_activation_pin	low	New card or PIN unspecified; out_of_scope possible
+ur-000028	card_block	high	
+ur-000009	bill_payment_issue	high	
+ur-000309	fraud_report	high	
+ur-000008	login_otp_issue	high	
+ur-000223	login_otp_issue	medium	OTP purpose unspecified; out_of_scope possible
+ur-000229	statement_request	high	
+ur-000065	out_of_scope	low	Payment and lag unspecified; bill_payment_issue possible
+ur-000134	refund_request	high	
+ur-000176	card_activation_pin	high	
+ur-000053	complaint_status	high	
+ur-000052	statement_request	high	
+ur-000169	bill_payment_issue	high	
+ur-000207	refund_request	high	
+ur-000014	out_of_scope	high	
+ur-000034	login_otp_issue	high	
+ur-000086	transfer_failed	high	
+ur-000099	out_of_scope	high	
+ur-000222	refund_request	high	
+ur-000344	charges_dispute	high	
+ur-000002	transfer_failed	high	
+ur-000198	charges_dispute	high	
+ur-000071	transfer_failed	high	
+ur-000271	statement_request	high	
+ur-000129	out_of_scope	high	
+ur-000004	card_activation_pin	high	
+ur-000272	complaint_status	high	
+ur-000307	card_activation_pin	high	
+ur-000346	complaint_status	high	
+ur-000047	unauthorized_transaction	high	
+ur-000023	complaint_status	high	
+ur-000224	unauthorized_transaction	high	
+ur-000063	account_blocked	medium	Suspected account block; login_otp_issue possible
+ur-000102	card_block	high	
+ur-000096	statement_request	high	
+ur-000111	statement_request	high	
+ur-000235	login_otp_issue	medium	OTP purpose unspecified; out_of_scope possible
+ur-000269	bill_payment_issue	high	
+ur-000115	balance_inquiry	high	
+ur-000332	talk_to_human	high	
+ur-000075	fraud_report	high	
+ur-000308	refund_request	high	
+ur-000107	account_blocked	high	
+ur-000193	fraud_report	high	
+ur-000227	bill_payment_issue	high	
+ur-000267	account_blocked	high	
+ur-000209	unauthorized_transaction	high	
+ur-000105	fraud_report	high	
+ur-000106	unauthorized_transaction	high	
+ur-000273	talk_to_human	medium	Helpline greeting; out_of_scope possible
+ur-000035	out_of_scope	high	
+ur-000255	out_of_scope	low	Deduction unspecified; charges_dispute possible
+ur-000058	card_block	high	
+ur-000261	transfer_failed	high	
+ur-000263	card_activation_pin	medium	PIN type unspecified; out_of_scope possible
+ur-000340	unauthorized_transaction	medium	Unknown withdrawer; charges_dispute possible
+ur-000163	card_activation_pin	high	
+ur-000045	refund_request	high	
+ur-000095	unauthorized_transaction	medium	Denies activating charged service; charges_dispute possible
+ur-000123	login_otp_issue	high	
+ur-000006	fraud_report	high	
+ur-000093	login_otp_issue	high	
+ur-000220	card_block	high	
+ur-000103	card_activation_pin	high	
+ur-000076	unauthorized_transaction	high	
+ur-000260	balance_inquiry	high	
+ur-000287	out_of_scope	high	
+ur-000266	unauthorized_transaction	high	
+ur-000348	out_of_scope	high	
+ur-000083	talk_to_human	high	
+ur-000192	refund_request	high	
+ur-000304	balance_inquiry	high	
+ur-000306	card_block	high	
+ur-000177	refund_request	high	
+ur-000270	charges_dispute	medium	Denies activity but asks about fees; unauthorized_transaction possible
+ur-000126	statement_request	high	
+ur-000073	card_activation_pin	high	
+ur-000321	card_block	high	
+ur-000019	login_otp_issue	high	
+ur-000277	card_block	high	
+ur-000319	balance_inquiry	high	
+ur-000288	out_of_scope	high	
+ur-000158	talk_to_human	high	
+ur-000094	bill_payment_issue	high	
+ur-000190	card_block	high	
+ur-000225	account_blocked	high	
+ur-000280	fraud_report	high	
+ur-000152	account_blocked	high	
+ur-000148	card_activation_pin	high	
+ur-000208	fraud_report	high	
+ur-000337	card_activation_pin	high	
+ur-000178	fraud_report	high	
+ur-000011	statement_request	high	
+ur-000317	talk_to_human	high	
+ur-000130	balance_inquiry	high	
+ur-000040	unauthorized_transaction	high	
+ur-000335	transfer_failed	high	
+ur-000206	card_activation_pin	high	
+ur-000044	card_activation_pin	low	New card request versus PIN setup; out_of_scope possible
+ur-000112	complaint_status	high	
+ur-000136	unauthorized_transaction	high	
+ur-000328	bill_payment_issue	high	
+ur-000020	bill_payment_issue	high	
+ur-000162	card_block	high	
+ur-000316	complaint_status	high	
+ur-000326	account_blocked	high	
+ur-000199	statement_request	high	
+ur-000092	account_blocked	high	
+ur-000131	transfer_failed	high	
+ur-000139	bill_payment_issue	high	
+ur-000274	out_of_scope	high	
+ur-000153	login_otp_issue	high	
+ur-000022	statement_request	high	
+ur-000066	out_of_scope	low	Transaction query unspecified; transfer_failed possible
+ur-000212	refund_request	medium	Completion or refund requested; bill_payment_issue possible
+ur-000191	card_activation_pin	high	
+ur-000330	statement_request	high	
+ur-000324	fraud_report	high	
+ur-000327	login_otp_issue	high	
+ur-000080	charges_dispute	high	
+ur-000313	bill_payment_issue	high	
+ur-000121	unauthorized_transaction	high	
+ur-000276	transfer_failed	high	
+ur-000155	charges_dispute	high	
+ur-000124	bill_payment_issue	high	
+ur-000085	balance_inquiry	high	
+ur-000211	login_otp_issue	high	
+ur-000338	refund_request	high	
+ur-000141	statement_request	high	
+ur-000186	talk_to_human	high	
+ur-000132	card_block	high	
+ur-000312	login_otp_issue	high	
+ur-000165	fraud_report	high	
+ur-000017	unauthorized_transaction	high	
+ur-000150	fraud_report	high	
+ur-000018	account_blocked	high	
+ur-000195	account_blocked	medium	Account closed or blocked; out_of_scope possible
+ur-000146	transfer_failed	high	
+ur-000345	statement_request	high	
+ur-000100	balance_inquiry	high	
+ur-000101	refund_request	high	
+ur-000054	talk_to_human	high	
+ur-000097	complaint_status	high	
+ur-000164	refund_request	high	
+ur-000064	login_otp_issue	medium	OTP purpose unspecified; out_of_scope possible
+ur-000077	account_blocked	high	
+ur-000334	balance_inquiry	high	
+ur-000154	bill_payment_issue	high	
+ur-000072	card_block	high	
+ur-000025	out_of_scope	high	
+ur-000118	card_activation_pin	high	
+ur-000027	transfer_failed	high	
+ur-000216	talk_to_human	high	
+ur-000033	account_blocked	high	
+ur-000119	refund_request	high	
+ur-000067	statement_request	high	
+ur-000032	unauthorized_transaction	high	
+ur-000231	talk_to_human	high	
+ur-000048	account_blocked	high	
+ur-000128	talk_to_human	high	
+ur-000037	statement_request	high	
+ur-000228	charges_dispute	high	
+ur-000262	card_block	high	
+ur-000046	fraud_report	high	
+ur-000021	charges_dispute	medium	No transactions but asks about charges; unauthorized_transaction possible
+ur-000114	fraud_report	high	
+ur-000315	statement_request	high	
+ur-000031	fraud_report	high	
+ur-000200	complaint_status	high	
+ur-000050	bill_payment_issue	high	
+ur-000331	complaint_status	high	
+ur-000039	talk_to_human	high	
+ur-000026	balance_inquiry	high	
+ur-000215	complaint_status	high	
+ur-000081	statement_request	high	
+ur-000172	complaint_status	high	

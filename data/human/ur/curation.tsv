@@ -4,7 +4,7 @@
 msg_id	action	new_intent	reason
 ur-000016	drop		not a request (unclear statement about waiting)
 ur-000035	relabel	out_of_scope	asks HOW to pay a bill; bill_payment_issue is paid-but-pending only
-ur-000040	relabel	charges_dispute	written under "not banking" but disputes a recurring deduction
+ur-000040	relabel	unauthorized_transaction	written under "not banking"; customer denies authorising the recurring deduction (guidelines: denial -> unauthorized_transaction; adjudicated with second annotator)
 ur-000055	drop		"no idea": not a message
 ur-000057	relabel	out_of_scope	too vague for any intent ("mishandling of money")
 ur-000061	drop		"confirmation of otp": ambiguous (not a fraud report)
@@ -65,3 +65,13 @@ ur-000301	drop		survey-style answer
 ur-000302	drop		survey-style answer
 ur-000318	drop		copied the prompt text, not a message
 ur-000333	drop		copied the prompt text, not a message
+# --- adjudication with the blind second annotator (Codex, guidelines.md tie-breaks), 2026-11-28 ---
+ur-000060	relabel	out_of_scope	adjudicated: too ambiguous for any intent ("transaction redraw")
+ur-000062	relabel	out_of_scope	adjudicated: too ambiguous for any intent ("ghalat transaction ka msla")
+ur-000065	relabel	out_of_scope	adjudicated: too ambiguous for any intent ("lag showing after payment")
+ur-000095	relabel	unauthorized_transaction	adjudicated: customer denies activating the charged service (denial -> unauthorized_transaction)
+ur-000101	relabel	refund_request	adjudicated: explicit refund request ("Now I want refund") outranks transfer_failed
+ur-000114	relabel	fraud_report	adjudicated: credential (OTP) request by a scammer is fraud evidence
+ur-000183	relabel	unauthorized_transaction	adjudicated: charge the customer did not agree to (denial -> unauthorized_transaction)
+ur-000213	relabel	unauthorized_transaction	adjudicated: deduction the customer does not recognise (denial -> unauthorized_transaction)
+ur-000230	relabel	out_of_scope	adjudicated: "request pending" does not identify a complaint or any intent
