@@ -57,3 +57,27 @@ spelling variation it needs.
 | TF-IDF + curated concept phrases + most-specific-signature scoring (adopted) | 0.955 | 0.890 (10 fixed, 4 broken; p=0.18) | ~3 ms |
 
 The hybrid is available as `--model hybrid` but is not the default: its gain is English-only and it needs PyTorch in the container.
+
+## 5. Word-level LID on COMI-LINGUA (Hindi-English, CC BY-SA 4.0; expert-annotated)
+
+The Latin-script test split: 750 sentences, 15,207 scored tokens (`data/lid/splits/test.csv`; Hindi
+labels mapped to UR). This is Hindi-English, not Roman Urdu (DESIGN §8.2). Reference point: the
+public RU-EN-LID pipeline (XLM-R base) reports 0.9617 accuracy / 0.9352 macro-F1 on the same split.
+
+| Model | Accuracy | Macro-F1 | OTH F1 | CPU ms / sentence |
+|---|---|---|---|---|
+| CRF, previous features | 0.9454 | 0.9109 | 0.842 | 1.15 |
+| **CRF + word bigrams + OTH-form flags (default)** | **0.9488** | **0.9169** | 0.854 | 1.29 |
+| Multilingual MiniLM encoder (`lid.model: encoder`) | 0.9596 | 0.9338 | 0.876 | 34 |
+| CRF + encoder probability ensemble | 0.9601 | 0.9329 | 0.874 | 35 |
+
+Protocol: every variant was chosen on the COMI validation split only; the test split was scored for
+the kept models. New CRF vs previous on test: macro-F1 +0.006 [+0.003, +0.010] (sentence bootstrap),
+152 tokens fixed / 101 broken, McNemar p = 0.0016. The intent results on `benchmark/v1` are unchanged
+(0 of 72 items change intent or route). Rejected after validation (no gain or a loss): explicit
+affixes, lexicon-combination flags, ±3 window, context-language vote, Banking77 English words as a
+lexicon, oversampling OTH/EN sentences, a wider c1/c2/iteration grid (flat: 0.926-0.928). The
+ensemble gained on validation (+0.005) but not on test, so it is not adopted. About 28% of the
+remaining validation errors are tokens whose gold label disagrees with that word's majority label
+in training (e.g. names tagged UR in some sentences and OTH in others), which bounds feature work.
+Details: `results/lid_comi_ablation.json`.

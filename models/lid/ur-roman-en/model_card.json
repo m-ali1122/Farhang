@@ -8,53 +8,53 @@
     "packs/ur-roman-en/lid_train/train.jsonl@200:"
   ],
   "dev_metrics": {
-    "EN_f1": 0.9767,
-    "EN_precision": 0.9608,
+    "EN_f1": 0.9866,
+    "EN_precision": 0.98,
     "EN_recall": 0.9932,
     "OTH_f1": 1.0,
     "OTH_precision": 1.0,
     "OTH_recall": 1.0,
-    "UR_f1": 0.9857,
+    "UR_f1": 0.9919,
     "UR_precision": 0.9959,
-    "UR_recall": 0.9757,
-    "accuracy": 0.9848,
-    "macro_f1": 0.9875,
+    "UR_recall": 0.9879,
+    "accuracy": 0.9913,
+    "macro_f1": 0.9928,
     "tokens": 461.0
   },
   "external_models": [],
-  "git_sha": "723443604f542e590ca98d9ee3f8d1681e51d591",
+  "git_sha": "0585ab83581426a1275eb2631a98344a0584d5ae",
   "hyperparameters": {
-    "c1": 0.1,
-    "c2": 0.05,
-    "max_iterations": 120,
+    "c1": 0.25,
+    "c2": 0.01,
+    "max_iterations": 150,
     "search": [
       {
         "c1": 0.05,
         "c2": 0.01,
-        "dev_macro_f1": 0.9874,
-        "secs": 17.7
+        "dev_macro_f1": 0.9892,
+        "secs": 46.1
       },
       {
         "c1": 0.1,
         "c2": 0.05,
-        "dev_macro_f1": 0.9875,
-        "secs": 17.6
+        "dev_macro_f1": 0.9892,
+        "secs": 51.3
       },
       {
         "c1": 0.25,
         "c2": 0.01,
-        "dev_macro_f1": 0.9843,
-        "secs": 18.4
+        "dev_macro_f1": 0.9928,
+        "secs": 59.2
       },
       {
         "c1": 0.1,
         "c2": 0.1,
-        "dev_macro_f1": 0.9843,
-        "secs": 17.7
+        "dev_macro_f1": 0.9928,
+        "secs": 63.3
       }
     ]
   },
-  "latency_ms_per_sentence": 0.368,
+  "latency_ms_per_sentence": 0.972,
   "learning_curve": [],
   "libraries": [
     {
@@ -65,27 +65,41 @@
   "name": "lid-crf",
   "pack": "ur-roman-en",
   "seed": 13,
-  "sha256": "b26eefb435a3a14bbcfe81856c907a92a79da25bf67f325979bfa10d58c6ef6c",
-  "size_bytes": 2475491,
+  "sha256": "9a69da04732f00963d6172bd8fb1aa2a4fd4b1706aafbe7f8c75d6dc167903fc",
+  "size_bytes": 1774839,
   "test_metrics": {
     "data/lid/splits/test.csv": {
-      "EN_f1": 0.9168,
-      "EN_precision": 0.922,
-      "EN_recall": 0.9116,
-      "OTH_f1": 0.8423,
-      "OTH_precision": 0.8492,
-      "OTH_recall": 0.8355,
-      "UR_f1": 0.9735,
-      "UR_precision": 0.9702,
-      "UR_recall": 0.9768,
-      "accuracy": 0.9454,
-      "macro_f1": 0.9109,
+      "EN_f1": 0.9224,
+      "EN_precision": 0.928,
+      "EN_recall": 0.917,
+      "OTH_f1": 0.8537,
+      "OTH_precision": 0.8616,
+      "OTH_recall": 0.8458,
+      "UR_f1": 0.9746,
+      "UR_precision": 0.971,
+      "UR_recall": 0.9782,
+      "accuracy": 0.9488,
+      "macro_f1": 0.9169,
       "tokens": 15207.0
+    },
+    "data/lid/splits/valid.csv": {
+      "EN_f1": 0.9299,
+      "EN_precision": 0.9273,
+      "EN_recall": 0.9324,
+      "OTH_f1": 0.8739,
+      "OTH_precision": 0.893,
+      "OTH_recall": 0.8557,
+      "UR_f1": 0.9762,
+      "UR_precision": 0.9731,
+      "UR_recall": 0.9793,
+      "accuracy": 0.9531,
+      "macro_f1": 0.9267,
+      "tokens": 9848.0
     }
   },
   "train_files": [
     "data/lid/splits/train.csv",
     "packs/ur-roman-en/lid_train/train.jsonl@0:200"
   ],
-  "trained_at": "2026-11-28T03:44:02+05:00"
+  "trained_at": "2026-11-28T23:01:08+05:00"
 }

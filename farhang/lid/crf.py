@@ -2,7 +2,8 @@
 
 Feature extraction is shared by training (``scripts/train_lid.py``) and inference so the
 two can never drift. Features (DESIGN §5.2 [2]): character n-grams 1-4 with boundary
-markers, word shape, length, neighbour tokens, seed-lexicon membership.
+markers, word shape, length, neighbour tokens, seed-lexicon membership, word bigrams with
+each neighbour, and OTH-form flags (camel case, letters+digits, no vowels, inner punctuation).
 """
 
 from __future__ import annotations
@@ -19,6 +20,9 @@ LABELS: tuple[str, ...] = ("UR", "EN", "OTH")
 _DIGIT = re.compile(r"\d")
 _ALPHA = re.compile(r"[A-Za-z]")
 _NON_ASCII = re.compile(r"[^\x00-\x7f]")
+_CAMEL = re.compile(r"[a-z][A-Z]|[A-Z]{2}[a-z]")
+_VOWEL = re.compile(r"[aeiouy]")
+_INNER_PUNCT = re.compile(r"\w[^\w\s]\w")
 
 
 def _shape(tok: str) -> str:
@@ -87,6 +91,14 @@ def token_features(tokens: Sequence[str], i: int, lex: Lexicons) -> dict[str, An
     for n in (1, 2, 3, 4):
         for j in range(len(padded) - n + 1):
             f[f"c{n}:{padded[j:j + n]}"] = 1.0
+    f["camel"] = bool(_CAMEL.search(tok))
+    f["alnum_mix"] = bool(_DIGIT.search(tok)) and bool(_ALPHA.search(tok))
+    f["no_vowel"] = bool(_ALPHA.search(tok)) and not _VOWEL.search(low) and len(tok) > 1
+    f["inner_punct"] = bool(_INNER_PUNCT.search(tok))
+    f["title_mid"] = i > 0 and tok[:1].isupper()
+    f["long"] = len(tok) > 12
+    f["bg-"] = f"{_reduce(tokens[i - 1]) if i > 0 else '<s>'}|{low}"
+    f["bg+"] = f"{low}|{_reduce(tokens[i + 1]) if i + 1 < len(tokens) else '</s>'}"
     for off in (-2, -1, 1, 2):
         k = i + off
         if 0 <= k < len(tokens):
