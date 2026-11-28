@@ -1,6 +1,6 @@
 # Farhang — 2-minute video script (v2, 2026-11-28)
 
-**Length:** about 1:55. **Narration:** about 285 words at a calm pace (~150 words per minute).
+**Length:** about 1:55. **Narration:** about 275 words at a calm pace (~150 words per minute).
 **Voice:** the narration column is the only text to record. Read it as one take or one take per
 scene. Leave about half a second of silence between scenes. Any warm, clear voice works; Urdu
 words are written the way they should be said.
@@ -17,26 +17,25 @@ was checked against the API on 2026-11-28 (result in brackets).
 ### Scene 1 — The problem (0:00–0:20)
 **Screen:** Landing page hero, slow scroll.
 
-> In Pakistan, customers write to their banks the way they talk: Roman Urdu and English in the
-> same sentence, spelled ten different ways. *"Paisay kat gaye, mila nahi."* Companies push every
-> one of these messages to a large AI model. That is slow, it costs money on every message, it
-> sends customers' ID numbers to a third party, and urgent fraud cases get buried in the queue.
+> In Pakistan, customers write to their banks the way they talk: Roman Urdu and English, spelled
+> ten different ways. *"Paisay kat gaye, mila nahi."* Companies send every one of these messages to
+> a large AI model. That is slow, it costs money on every message, it ships customers' ID numbers to
+> a third party, and fraud cases get buried.
 
 ### Scene 2 — What Farhang is (0:20–0:35)
 **Screen:** Landing page section that shows the pipeline; then click into the console.
 
-> Farhang is one API call that sits in front of your AI. It reads the message first, on an
-> ordinary CPU, in a few milliseconds. It answers what it is sure about, sends fraud straight to
-> a human, and passes only the hard messages to your model.
+> Farhang is one API call in front of your AI. It reads each message first, on an ordinary CPU,
+> in milliseconds. It answers what it is sure about, sends fraud to a human, and passes only the
+> hard ones to your model.
 
 ### Scene 3 — Live demo: an everyday message (0:35–0:58)
 **Screen:** Console → Live. Type: `assalam o alaikum mere acc se 5k kat gaye easypaisa pe bheje the mila nhi, cnic 12345-6789012-3` → Run. Pause on: masked text, word-by-word language tags, normalised spellings, intent and route.
 *(Checked: CNIC masked; intent transfer_failed; HIGH; route HANDLE.)*
 
-> Here is a real-style message. First, Farhang hides the CNIC before anything else sees it. It
-> tags every word as Urdu or English, fixes the spellings, and finds the meaning: a transfer that
-> failed. It is confident, so it handles it, and no AI model is ever called. And every step is
-> visible, so a bank can see exactly why.
+> First, Farhang hides the CNIC before anything else sees it. It tags each word as Urdu or
+> English, fixes the spellings, and finds the meaning: a failed transfer. It is confident, so it
+> handles it, with no AI call at all. And every step is visible.
 
 ### Scene 4 — Live demo: fraud, and a hard one (0:58–1:15)
 **Screen:** Type: `kisi ne bank wala bn ke call ki aur OTP maanga, maine de diya, ab account se 20k nikal gaye` → Run; point at CRITICAL and HUMAN_PRIORITY. Then type: `bhai kal se app slow chal rahi hai aur kabhi kabhi khulti hi nahi, kya masla hai` → Run; point at route LLM.
@@ -56,10 +55,9 @@ was checked against the API on 2026-11-28 (result in brackets).
 ### Scene 6 — The numbers (1:30–1:48)
 **Screen:** Console → Benchmark. Hold on the three headline numbers, then the accuracy chart.
 
-> We tested it on seventy-two messages written by people we never trained on. With Farhang in
-> front, eighty-six percent of messages never reach an AI model. All ten fraud messages went to
-> a human, where every AI model on its own missed one. And accuracy stays at ninety-three
-> percent, close to the AI models alone.
+> We tested it on seventy-two messages from people we never trained on. With Farhang in front,
+> eighty-six percent of messages never reach an AI model. All ten fraud messages went to a human;
+> every AI model on its own missed one. And accuracy stays at ninety-three percent.
 
 ### Scene 7 — Close (1:48–1:55)
 **Screen:** Packs tab (Urdu–English and Hindi–English packs), then the landing page logo.
