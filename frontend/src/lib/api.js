@@ -13,34 +13,44 @@ export class ApiError extends Error {
   }
 }
 
+// "off" records an explicit choice of replay, so a dev-only default cannot
+// silently reconnect it to the local API after the visitor picks replay.
+const REPLAY_SENTINEL = "off";
+
 function readStore() {
   try {
-    return localStorage.getItem(STORE_KEY) || "";
+    return localStorage.getItem(STORE_KEY);
   } catch {
-    return "";
+    return null;
   }
 }
 
 function writeStore(value) {
   try {
-    if (value) {
-      localStorage.setItem(STORE_KEY, value);
-    } else {
-      localStorage.removeItem(STORE_KEY);
-    }
+    localStorage.setItem(STORE_KEY, value || REPLAY_SENTINEL);
   } catch {
     return;
   }
 }
 
 // API base from ?api=, then this browser's saved value, then the build env.
+// In dev only, fall back to the local API; a production build stays on replay
+// unless PUBLIC_FARHANG_API is set. Either way the health check can still fall
+// back to replay if the API is unreachable.
 export function initialBase() {
   const param = new URLSearchParams(location.search).get("api");
   if (param) {
     writeStore(param);
     return param;
   }
-  return readStore() || import.meta.env.PUBLIC_FARHANG_API || "";
+  const saved = readStore();
+  if (saved === REPLAY_SENTINEL) {
+    return "";
+  }
+  if (saved) {
+    return saved;
+  }
+  return import.meta.env.PUBLIC_FARHANG_API || (import.meta.env.DEV ? "http://127.0.0.1:8000" : "");
 }
 
 async function fetchWithTimeout(url, options = {}, ms = 15000) {
@@ -162,7 +172,7 @@ export function createClient() {
         const query = new URLSearchParams({ surface, pack });
         return call("/v1/graph/explain?" + query);
       }
-      const hit = replay.graph[surface];
+      const hit = replay.graph[`${pack}::${surface}`] || replay.graph[surface];
       if (!hit || hit.pack !== pack) {
         throw new ApiError("replay_miss", "This neighbourhood was not recorded. Connect a live API to explore it.");
       }

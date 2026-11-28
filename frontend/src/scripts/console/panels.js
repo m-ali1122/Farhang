@@ -2,6 +2,7 @@
 import { h, clear } from "../../lib/dom.js";
 import { fixed, pct } from "../../lib/view.js";
 import { samples, intents } from "../../lib/api.js";
+import { mountRadial, destroyGraph } from "./graph.js";
 
 function packName(id) {
   if (id.startsWith("hi-")) {
@@ -286,6 +287,59 @@ export async function renderReview(root, client, pack, focusId, onRerun) {
     }
   } catch (error) {
     clear(root, errorBox(error));
+  }
+}
+
+function graphLayers(g) {
+  const layer = (name, items) =>
+    h(
+      "div",
+      { class: "layer" },
+      h("p", { class: "kicker" }, name),
+      items.length ? h("div", { class: "chips" }, items) : h("p", { class: "muted" }, "none"),
+    );
+  const canonical = g.canonical
+    ? [h("span", { class: "chip" }, h("b", {}, g.canonical.lid), g.canonical.text, h("span", { class: "muted" }, g.canonical.cluster))]
+    : [];
+  return [
+    layer("Intents", (g.intents || []).map((i) => h("span", { class: "chip" }, h("b", {}, i.role), i.intent, h("span", { class: "muted" }, i.concept_set)))),
+    layer("Concepts", (g.concepts || []).map((c) => h("span", { class: "chip" }, c.concept, h("b", {}, `“${c.via}” · ${c.source}`)))),
+    layer("Canonical", canonical),
+    layer("Surfaces", (g.surfaces || []).map((s) => h("span", { class: "chip" }, s.surface, h("b", {}, s.source)))),
+    g.canonical ? null : layer("Candidates", (g.candidates || []).map((c) => h("span", { class: "chip" }, JSON.stringify(c)))),
+    g.truncated ? h("p", { class: "muted" }, "Truncated at 200 nodes.") : null,
+  ].filter(Boolean);
+}
+
+// Graph explorer tab: one /v1/graph/explain lookup, drawn radially with a text mirror.
+export async function renderGraphExplorer(status, canvas, layers, client, surface, pack, onConnect) {
+  destroyGraph(canvas);
+  canvas.hidden = true;
+  clear(layers);
+  clear(status, `Looking up “${surface}”…`);
+  try {
+    const g = await client.graph(surface, pack);
+    clear(status, `phonetic key /${g.phonetic_key}/ · ${g.pack}${client.live ? "" : " · replay"}`);
+    canvas.hidden = false;
+    mountRadial(canvas, g);
+    clear(layers, ...graphLayers(g));
+  } catch (error) {
+    canvas.hidden = true;
+    if (error.code === "replay_miss") {
+      clear(status, "This neighbourhood was not recorded.");
+      clear(
+        layers,
+        h(
+          "p",
+          { class: "empty-state" },
+          h("span", {}, "Replay only holds the recorded surfaces. Connect an API to explore any spelling."),
+          " ",
+          h("button", { type: "button", class: "btn btn-line btn-sm", onclick: onConnect }, "Connect an API"),
+        ),
+      );
+      return;
+    }
+    clear(status, errorBox(error));
   }
 }
 

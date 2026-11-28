@@ -6,6 +6,7 @@ import replay from "../data/replay.json";
 
 const tabs = [
   { id: "live", label: "Live" },
+  { id: "graph", label: "Graph" },
   { id: "packs", label: "Packs" },
   { id: "benchmark", label: "Benchmark" },
   { id: "insights", label: "Insights & Review" },
@@ -79,6 +80,11 @@ const tabs = [
             <p class="muted">Run a message. Watch every token change.</p>
           </div>
         </div>
+        <div class="live-graph" data-live-graph hidden>
+          <p class="kicker">Knowledge graph</p>
+          <p class="muted">Surface forms → canonical forms → concepts → intent, from this response only.</p>
+          <div class="graph-host" data-live-graph-canvas></div>
+        </div>
       </div>
 
       <div class="lane lane-model on-ink" aria-labelledby="model-title">
@@ -88,6 +94,24 @@ const tabs = [
           <p class="muted">Only the decision and a masked payload arrive here.</p>
         </div>
       </div>
+    </section>
+
+    <section class="view" id="view-graph" role="tabpanel" aria-labelledby="tab-graph" hidden>
+      <div class="view-head">
+        <p class="kicker">Knowledge graph</p>
+        <h1 class="h2">Look up a surface form</h1>
+        <p class="lede">Ask the graph about one spelling. It returns the variant cluster, the canonical form and the concepts it expresses. Nothing here is computed in the browser.</p>
+      </div>
+      <form class="graph-search" data-graph-form>
+        <label class="field">
+          <span>Surface form</span>
+          <input type="text" name="surface" placeholder="pese" autocomplete="off" spellcheck="false" data-graph-input required />
+        </label>
+        <button class="btn btn-ink" type="submit">Explain</button>
+      </form>
+      <p class="status mono" data-graph-status aria-live="polite">Type a surface form and run it.</p>
+      <div class="graph-host graph-host-explorer" data-graph-canvas hidden></div>
+      <div class="graph-layers" data-graph-layers></div>
     </section>
 
     <section class="view" id="view-packs" role="tabpanel" aria-labelledby="tab-packs" hidden>

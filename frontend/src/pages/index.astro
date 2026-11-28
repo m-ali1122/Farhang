@@ -18,7 +18,7 @@ import {
 
 const res = replay.responses;
 const sample = (id) => replay.samples.find((s) => s.id === id);
-const g = replay.graph.pese;
+const g = replay.graph["ur-roman-en::pese"] || replay.graph.pese;
 
 const t = res.transfer;
 const tText = sample("transfer").text;
