@@ -18,10 +18,23 @@ def _pipeline():
     return Pipeline(cfg, packs.load_all(cfg.paths.packs, cfg), intent.load_bundle(cfg.paths.models))
 
 
+# Benchmark text is already masked. The privacy stage escapes placeholder-looking input
+# (<PHONE_1> -> ‹PHONE_1›) so users cannot inject placeholders; feeding masked text back in
+# would therefore change the tokens. Each placeholder is replaced by the project's fake canary
+# value of that type, which the pipeline masks back to the same placeholder.
+_CANARY = {'IBAN': 'PK36SCBL0000001123456702', 'CNIC': '35202-1234567-1', 'PHONE': '03001234567',
+           'CARD': '4111 1111 1111 1111', 'EMAIL': 'ali@example.com'}
+
+
+def _unmask(text):
+    import re
+    return re.sub(r'<(IBAN|CNIC|PHONE|CARD|EMAIL)_\d+>', lambda m: _CANARY[m.group(1)], text)
+
+
 def _predict(items, pipeline, pack=None):
     rows = []
     for item in items:
-        result = pipeline.understand(item['masked_text'], pack or item['pack'])
+        result = pipeline.understand(_unmask(item['masked_text']), pack or item['pack'])
         tokens = [token.text for token in result.tokens]
         tags = list(result.lid_tags)
         if tokens != item['tokens'] or len(tags) != len(tokens) or any(t.idx != i for i, t in enumerate(tags)):

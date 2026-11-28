@@ -1,0 +1,699 @@
+{
+  "benchmark": {
+    "gold_sha256": "305194d98640090734734e1201e821f8fa96cfa29ac6a24e5c99954dc4f6d7cc",
+    "items_sha256": "17cdb556680256016f7706ac2922d766645aef30162f4290df9bbc43987d3f61",
+    "n_items": 72,
+    "privacy_version": "1.0",
+    "tokenizer_version": "1.0",
+    "version": "v1"
+  },
+  "bootstrap": {
+    "confidence": 0.9500,
+    "resamples": 1000,
+    "seed": 20261128
+  },
+  "mcnemar": {},
+  "systems": {
+    "farhang": {
+      "critical_misses": [],
+      "duplicate_items": 0,
+      "extra_items": 0,
+      "invalid_benchmark_items": 0,
+      "invalid_items": 0,
+      "metrics": {
+        "efficiency": {
+          "available": false,
+          "cost_per_1000": {
+            "ci_high": null,
+            "ci_low": null,
+            "value": null
+          },
+          "llm_calls_per_1000": {
+            "ci_high": null,
+            "ci_low": null,
+            "value": null
+          },
+          "llm_tokens_per_1000": {
+            "ci_high": null,
+            "ci_low": null,
+            "value": null
+          },
+          "p50_latency_ms": {
+            "ci_high": null,
+            "ci_low": null,
+            "value": null
+          },
+          "p95_latency_ms": {
+            "ci_high": null,
+            "ci_low": null,
+            "value": null
+          }
+        },
+        "intent": {
+          "accuracy": {
+            "ci_high": 0.9306,
+            "ci_low": 0.7639,
+            "value": 0.8472
+          },
+          "confusion_matrix": {
+            "account_blocked": {
+              "account_blocked": 4,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 0,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 1,
+              "unauthorized_transaction": 0
+            },
+            "balance_inquiry": {
+              "account_blocked": 0,
+              "balance_inquiry": 5,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 0,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 0,
+              "unauthorized_transaction": 0
+            },
+            "bill_payment_issue": {
+              "account_blocked": 0,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 3,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 0,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 0,
+              "unauthorized_transaction": 0
+            },
+            "card_activation_pin": {
+              "account_blocked": 0,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 4,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 0,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 0,
+              "unauthorized_transaction": 0
+            },
+            "card_block": {
+              "account_blocked": 0,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 0,
+              "card_block": 5,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 0,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 0,
+              "unauthorized_transaction": 0
+            },
+            "charges_dispute": {
+              "account_blocked": 0,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 3,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 0,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 0,
+              "unauthorized_transaction": 1
+            },
+            "complaint_status": {
+              "account_blocked": 1,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 3,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 0,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 0,
+              "unauthorized_transaction": 0
+            },
+            "fraud_report": {
+              "account_blocked": 0,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 6,
+              "login_otp_issue": 0,
+              "out_of_scope": 0,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 0,
+              "unauthorized_transaction": 0
+            },
+            "login_otp_issue": {
+              "account_blocked": 0,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 7,
+              "out_of_scope": 0,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 0,
+              "unauthorized_transaction": 0
+            },
+            "out_of_scope": {
+              "account_blocked": 1,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 1,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 3,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 0,
+              "unauthorized_transaction": 0
+            },
+            "refund_request": {
+              "account_blocked": 0,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 0,
+              "refund_request": 5,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 1,
+              "unauthorized_transaction": 0
+            },
+            "statement_request": {
+              "account_blocked": 0,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 3,
+              "refund_request": 0,
+              "statement_request": 2,
+              "talk_to_human": 0,
+              "transfer_failed": 0,
+              "unauthorized_transaction": 0
+            },
+            "talk_to_human": {
+              "account_blocked": 0,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 2,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 3,
+              "transfer_failed": 0,
+              "unauthorized_transaction": 0
+            },
+            "transfer_failed": {
+              "account_blocked": 0,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 0,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 4,
+              "unauthorized_transaction": 0
+            },
+            "unauthorized_transaction": {
+              "account_blocked": 0,
+              "balance_inquiry": 0,
+              "bill_payment_issue": 0,
+              "card_activation_pin": 0,
+              "card_block": 0,
+              "charges_dispute": 0,
+              "complaint_status": 0,
+              "fraud_report": 0,
+              "login_otp_issue": 0,
+              "out_of_scope": 0,
+              "refund_request": 0,
+              "statement_request": 0,
+              "talk_to_human": 0,
+              "transfer_failed": 0,
+              "unauthorized_transaction": 4
+            }
+          },
+          "macro_f1": {
+            "ci_high": 0.9165,
+            "ci_low": 0.7358,
+            "value": 0.8453
+          },
+          "per_label": {
+            "account_blocked": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 0.3333,
+                "value": 0.7273
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 0.2500,
+                "value": 0.6667
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 0.3333,
+                "value": 0.8000
+              }
+            },
+            "balance_inquiry": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              }
+            },
+            "bill_payment_issue": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 0.8571
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 0.7500
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 1.0000
+              }
+            },
+            "card_activation_pin": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              }
+            },
+            "card_block": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              }
+            },
+            "charges_dispute": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 0.8571
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 1.0000
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 0.7500
+              }
+            },
+            "complaint_status": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 0.8571
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 1.0000
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 0.7500
+              }
+            },
+            "fraud_report": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              }
+            },
+            "login_otp_issue": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              }
+            },
+            "out_of_scope": {
+              "f1": {
+                "ci_high": 0.7692,
+                "ci_low": 0.0000,
+                "value": 0.4615
+              },
+              "precision": {
+                "ci_high": 0.7500,
+                "ci_low": 0.0000,
+                "value": 0.3750
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 0.6000
+              }
+            },
+            "refund_request": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 0.6650,
+                "value": 0.9091
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 0.4982,
+                "value": 0.8333
+              }
+            },
+            "statement_request": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 0.5714
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 1.0000
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 0.4000
+              }
+            },
+            "talk_to_human": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 0.7500
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 1.0000
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 0.0000,
+                "value": 0.6000
+              }
+            },
+            "transfer_failed": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 0.3917,
+                "value": 0.8000
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 0.2437,
+                "value": 0.6667
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              }
+            },
+            "unauthorized_transaction": {
+              "f1": {
+                "ci_high": 1.0000,
+                "ci_low": 0.5000,
+                "value": 0.8889
+              },
+              "precision": {
+                "ci_high": 1.0000,
+                "ci_low": 0.3333,
+                "value": 0.8000
+              },
+              "recall": {
+                "ci_high": 1.0000,
+                "ci_low": 1.0000,
+                "value": 1.0000
+              }
+            }
+          }
+        },
+        "lid": {
+          "accuracy": {
+            "ci_high": null,
+            "ci_low": null,
+            "value": null
+          },
+          "available": true,
+          "macro_f1": {
+            "ci_high": null,
+            "ci_low": null,
+            "value": null
+          },
+          "oth_precision": {
+            "ci_high": null,
+            "ci_low": null,
+            "value": null
+          },
+          "oth_recall": {
+            "ci_high": null,
+            "ci_low": null,
+            "value": null
+          },
+          "per_label": {
+            "EN": {
+              "f1": {
+                "ci_high": null,
+                "ci_low": null,
+                "value": null
+              },
+              "precision": {
+                "ci_high": null,
+                "ci_low": null,
+                "value": null
+              },
+              "recall": {
+                "ci_high": null,
+                "ci_low": null,
+                "value": null
+              }
+            },
+            "OTH": {
+              "f1": {
+                "ci_high": null,
+                "ci_low": null,
+                "value": null
+              },
+              "precision": {
+                "ci_high": null,
+                "ci_low": null,
+                "value": null
+              },
+              "recall": {
+                "ci_high": null,
+                "ci_low": null,
+                "value": null
+              }
+            },
+            "UR": {
+              "f1": {
+                "ci_high": null,
+                "ci_low": null,
+                "value": null
+              },
+              "precision": {
+                "ci_high": null,
+                "ci_low": null,
+                "value": null
+              },
+              "recall": {
+                "ci_high": null,
+                "ci_low": null,
+                "value": null
+              }
+            }
+          },
+          "ur_en_only_accuracy": {
+            "ci_high": null,
+            "ci_low": null,
+            "value": null
+          }
+        },
+        "routing": {
+          "handle_precision": {
+            "ci_high": 0.9811,
+            "ci_low": 0.8399,
+            "value": 0.9216
+          },
+          "handle_share": {
+            "ci_high": 0.8056,
+            "ci_low": 0.6111,
+            "value": 0.7083
+          },
+          "human_priority_share": {
+            "ci_high": 0.2361,
+            "ci_low": 0.0694,
+            "value": 0.1528
+          },
+          "llm_share": {
+            "ci_high": 0.2222,
+            "ci_low": 0.0556,
+            "value": 0.1389
+          }
+        },
+        "urgency": {
+          "critical_precision": {
+            "ci_high": 1.0000,
+            "ci_low": 0.7000,
+            "value": 0.9091
+          },
+          "critical_recall": {
+            "ci_high": 1.0000,
+            "ci_low": 1.0000,
+            "value": 1.0000
+          }
+        }
+      },
+      "missing_items": 0,
+      "n_items": 72,
+      "validation_errors": []
+    }
+  }
+}
