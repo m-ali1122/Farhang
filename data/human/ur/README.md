@@ -32,7 +32,10 @@ labelled all 291 messages independently (`annotator2_labels.tsv`). Agreement bef
 guidelines' tie-breaks: 10 changed to the second annotator's label, 8 kept (recorded in
 `curation.tsv`). **Both annotators are AI models** (the integrator agent and Codex), not
 native-speaker humans: the kappa measures consistency in applying the guidelines, not human
-agreement, and is not a substitute for a human annotation pass. Token-level language
+agreement. **Human review:** the project owner, a native Roman Urdu / English speaker, reviewed the
+final adjudicated labels on 2026-11-28 and agreed with them. This is a review of the final labels
+(the owner saw the proposed labels), not a third blind annotation, so it adds no separate
+agreement statistic. Token-level language
 labels were not collected.
 
 **Limitations:** small (7 test writers, 3-7 messages per intent in test, so confidence intervals
