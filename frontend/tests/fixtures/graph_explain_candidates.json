@@ -1,0 +1,16 @@
+{
+  "surface": "paisaa",
+  "pack": "ur-roman-en",
+  "phonetic_key": "ps",
+  "canonical": null,
+  "surfaces": [],
+  "concepts": [],
+  "intents": [],
+  "translations": [],
+  "candidates": [
+    { "cluster": "UR:paisa", "canonical": "paisa", "score": 0.75 },
+    { "cluster": "UR:paise", "canonical": "paise", "score": 0.7 },
+    { "cluster": "UR:pos", "canonical": "pos", "score": 0.6 }
+  ],
+  "truncated": false
+}

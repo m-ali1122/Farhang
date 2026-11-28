@@ -1,0 +1,32 @@
+{
+  "surface": "pesay",
+  "pack": "ur-roman-en",
+  "phonetic_key": "ps",
+  "canonical": { "cluster": "UR:paise", "text": "paise", "lid": "UR" },
+  "surfaces": [
+    { "surface": "paisay", "freq": 1, "source": "seed", "weight": 1.0 },
+    { "surface": "paise", "freq": 1, "source": "seed", "weight": 1.0 },
+    { "surface": "paisey", "freq": 1, "source": "seed", "weight": 1.0 },
+    { "surface": "paisy", "freq": 1, "source": "seed", "weight": 1.0 },
+    { "surface": "paysay", "freq": 1, "source": "seed", "weight": 1.0 },
+    { "surface": "pesay", "freq": 1, "source": "seed", "weight": 1.0 },
+    { "surface": "pese", "freq": 1, "source": "seed", "weight": 1.0 },
+    { "surface": "pesy", "freq": 1, "source": "seed", "weight": 1.0 }
+  ],
+  "concepts": [
+    { "concept": "DEBITED", "weight": 1.0, "source": "seed", "via": "paise kate" },
+    { "concept": "MONEY", "weight": 1.0, "source": "seed", "via": "paise" },
+    { "concept": "REFUND", "weight": 1.0, "source": "seed", "via": "paise wapas" }
+  ],
+  "intents": [
+    { "intent": "balance_inquiry", "concept_set": "MONEY", "role": "optional", "matched": true },
+    { "intent": "charges_dispute", "concept_set": "MONEY", "role": "optional", "matched": true },
+    { "intent": "refund_request", "concept_set": "REFUND", "role": "required", "matched": true },
+    { "intent": "refund_request", "concept_set": "MONEY", "role": "optional", "matched": true },
+    { "intent": "transfer_failed", "concept_set": "DEBITED+NOT_RECEIVED", "role": "required", "matched": false },
+    { "intent": "transfer_failed", "concept_set": "MONEY", "role": "optional", "matched": true }
+  ],
+  "translations": [],
+  "candidates": [],
+  "truncated": false
+}
