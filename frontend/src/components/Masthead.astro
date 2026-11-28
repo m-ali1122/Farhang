@@ -6,7 +6,7 @@ interface Props {
 const { page } = Astro.props;
 ---
 
-<header class="mast">
+<header class="mast" data-page={page}>
   <a class="brand" href="/" aria-label="Farhang home">
     <span class="brand-word">Farhang</span>
     <span class="brand-ur" lang="fa" dir="rtl" aria-hidden="true">فرهنگ</span>
