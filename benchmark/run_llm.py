@@ -273,7 +273,7 @@ def _prediction(system: str, item: Mapping[str, Any], sha: str,
         "intent": reply["intent"] if reply is not None else None,
         "intent_scores": {reply["intent"]: 1.0} if reply is not None else {},
         "urgency": reply["urgency"] if reply is not None else None,
-        "route": None,
+        "route": "LLM",  # a pure-LLM baseline sends every message to the LLM (referee route label)
         "valid": reply is not None,
         "system": system,
         "prompt_sha256": sha,
