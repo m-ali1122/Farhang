@@ -8,7 +8,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test tests/graph.test.mjs",
+    "test": "node --test tests/graph.test.mjs tests/benchmark.test.mjs",
     "record": "node scripts/record-replay.mjs"
   },
   "dependencies": {
