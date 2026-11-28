@@ -1,21 +1,20 @@
-// Console controller: connection, packs, samples, runs, tabs, deep links.
+// Console controller: connection, packs, samples, runs, reveal, tabs, deep links.
 import { gsap } from "gsap";
-import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { $, $$, h, clear } from "../../lib/dom.js";
 import { createClient, initialBase, samples } from "../../lib/api.js";
-import { shapeData, words, STAGES } from "../../lib/view.js";
-import { createMorph } from "../gl/morph.js";
-import { prefersReducedMotion } from "../gl/stipple.js";
 import { renderResult, createTip } from "./live.js";
 import { renderModel } from "./model.js";
-import { renderPacks, renderCompare, renderBenchmark, renderInsights, renderReview, renderGraph, packName } from "./panels.js";
+import { renderPacks, renderCompare, renderBenchmark, renderInsights, renderReview } from "./panels.js";
+import { createDrawer } from "./drawer.js";
+import { packName, lower, ms, sampleDisplay, recordedDay, recordedLong } from "./format.js";
 
-gsap.registerPlugin(ScrambleTextPlugin, DrawSVGPlugin);
+gsap.registerPlugin(DrawSVGPlugin);
 
 const PACK_KEY = "farhang.pack";
-const TAB_IDS = ["live", "packs", "benchmark", "insights"];
-const STEP = 0.32;
+const TABS = ["live", "packs", "benchmark", "review"];
+const ALIAS = { insights: "review" };
+const STEP = 0.12;
 
 function readPack() {
   try {
@@ -44,94 +43,74 @@ function setParam(key, value) {
 }
 
 export async function initConsole() {
-  const reduced = prefersReducedMotion();
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stacked = window.matchMedia("(max-width: 1099px)");
   const client = createClient();
   const tip = createTip($("[data-tip]"));
-  const state = { pack: readPack(), packs: [], focusReview: null, busy: false, tab: "live", sample: null, tl: null, observers: [] };
+  const state = { pack: readPack(), tab: null, busy: false, sample: null, focusReview: null, tl: null, drawPath: null };
   const ui = {
     mast: $(".mast"),
     main: $("#main"),
+    foot: $(".c-foot"),
     form: $("[data-compose]"),
-    text: $("#msg"),
+    text: $("[data-text]"),
     send: $("[data-send]"),
     sendLabel: $("[data-send-label]"),
     select: $("[data-pack-select]"),
     error: $("[data-error]"),
-    samples: $("[data-samples]"),
     result: $("[data-result]"),
     model: $("[data-model]"),
+    modelCol: $("[data-model-col]"),
     status: $("[data-status]"),
-    head: $("[data-layer-head]"),
+    head: $("[data-pipe-head]"),
     rail: $("[data-rail]"),
-    railFill: $("[data-rail-fill]"),
     activePack: $("[data-active-pack]"),
     packPill: $("[data-pack-pill]"),
     conn: $("[data-conn]"),
-    connMode: $("[data-conn-mode]"),
-    connSub: $("[data-conn-sub]"),
+    connLabel: $("[data-conn-label]"),
     dialog: $("[data-conn-dialog]"),
     dialogMode: $("[data-dialog-mode]"),
     connInput: $("[data-conn-input]"),
     connError: $("[data-conn-error]"),
     connSubmit: $("[data-conn-submit]"),
-    drawer: $("[data-drawer]"),
-    scrim: $("[data-scrim]"),
   };
   const railItems = $$("[data-stage]", ui.rail);
 
-  // Sticky offsets follow the real masthead height.
-  const setMast = () => document.documentElement.style.setProperty("--mast-h", ui.mast.offsetHeight + "px");
-  new ResizeObserver(setMast).observe(ui.mast);
-  setMast();
+  // Sticky offsets follow the real masthead height (two rows on small screens).
+  const setTop = () => document.documentElement.style.setProperty("--app-top", ui.mast.offsetHeight + "px");
+  new ResizeObserver(setTop).observe(ui.mast);
+  setTop();
 
-  let morph = null;
-  try {
-    morph = createMorph(
-      $("[data-layer-gl]"),
-      { masked: 0, lid: { UR: 0.5, EN: 0.3, OTH: 0.2 }, entities: 0, concepts: 0, route: "HANDLE" },
-      { count: window.innerWidth < 760 ? 3200 : 5200 },
-    );
-  } catch {
-    $("[data-layer-gl]").remove();
-  }
-  const lastStage = () => (morph ? morph.count - 1 : 7);
-
-  // ------------------------------------------------------------ connection
+  // ---------------------------------------------------------------- connection
   function paintConnection() {
     const s = client.status();
     ui.conn.dataset.mode = s.mode;
-    const recorded = new Date(s.recordedAt);
-    const day = recorded.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
     if (s.mode === "live") {
       const host = s.base.replace(/^https?:\/\//, "");
-      ui.connMode.textContent = "Live";
-      ui.connSub.textContent = host;
-      ui.conn.setAttribute("aria-label", `Live API at ${host}. Change connection.`);
+      ui.connLabel.textContent = `Live · ${host}`;
+      ui.conn.setAttribute("aria-label", `Live API at ${host}. Change the connection.`);
     } else {
-      ui.connMode.textContent = "Replay";
-      ui.connSub.textContent = day;
-      ui.conn.setAttribute("aria-label", `Replay of responses recorded ${recorded.toDateString()}. Connect an API.`);
+      ui.connLabel.textContent = `Replay · ${recordedDay(s.recordedAt)}`;
+      ui.conn.setAttribute("aria-label", `Replay of responses recorded ${recordedDay(s.recordedAt)}. Connect an API.`);
     }
-    ui.conn.title = s.reason || (s.mode === "live" ? "Connected to the live API" : "Replaying real responses recorded from the API");
-    const long = recorded.toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
     clear(
       ui.dialogMode,
-      h("span", { class: "dm-dot", dataset: { mode: s.mode }, "aria-hidden": "true" }),
       s.mode === "live"
-        ? h("span", {}, h("b", {}, "Live"), ` · ${s.base}`)
-        : h("span", {}, h("b", {}, "Replay"), ` · recorded ${long} UTC · ${s.commit}`),
+        ? `Live. Requests go to ${s.base}.`
+        : `Replay. Real responses recorded ${recordedLong(s.recordedAt)} UTC from commit ${s.commit}.`,
+      s.reason ? ` ${s.reason}` : "",
     );
   }
 
   function openDialog() {
+    tip.hide();
     ui.connInput.value = client.status().base;
     ui.connError.hidden = true;
     ui.connInput.removeAttribute("aria-invalid");
     paintConnection();
     ui.dialog.showModal();
     if (!reduced) {
-      gsap.fromTo(ui.dialog, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" });
+      gsap.fromTo(ui.dialog, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "expo.out" });
     }
   }
 
@@ -153,7 +132,7 @@ export async function initConsole() {
     event.preventDefault();
     const value = ui.connInput.value.trim();
     if (!value) {
-      dialogError("Enter the API address, for example http://127.0.0.1:8000, or choose Use replay.");
+      dialogError("Enter the API address, for example http://127.0.0.1:8000, or use replay.");
       return;
     }
     if (!/^https?:\/\/\S+$/i.test(value)) {
@@ -171,7 +150,7 @@ export async function initConsole() {
       await afterConnect();
       return;
     }
-    dialogError(`${s.reason || "Could not connect."} Check the address and that the API allows this origin, or use replay.`);
+    dialogError(`${s.reason || "Could not connect."} Check the address and that the API allows this origin.`);
   });
   $("[data-conn-replay]").addEventListener("click", async () => {
     await client.connect("");
@@ -182,35 +161,41 @@ export async function initConsole() {
 
   async function afterConnect() {
     await refreshPacks();
-    selectTab(state.tab, { quiet: true, reload: true });
+    selectTab(state.tab, { quiet: true, force: true });
+    if (state.tab === "live") {
+      run({ instant: false });
+    }
   }
 
-  // ------------------------------------------------------------ packs
+  // ---------------------------------------------------------------- packs
   function setPack(id) {
     state.pack = id;
     writePack(id);
     ui.activePack.textContent = id;
-    ui.packPill.title = `Active pack: ${packName(id)}. Open the Packs view.`;
+    ui.packPill.setAttribute("aria-label", `Active pack: ${packName(id)}. Open the Packs view.`);
     if ([...ui.select.options].some((o) => o.value === id)) {
       ui.select.value = id;
     }
   }
 
   async function refreshPacks() {
-    state.packs = await renderPacks(
+    const packs = await renderPacks(
       $("[data-pack-cards]"),
       client,
       state.pack,
       async (id) => {
         setPack(id);
+        markSample();
         await refreshPacks();
       },
-      true,
+      reduced,
     );
-    const ids = state.packs.map((p) => p.id);
-    clear(ui.select, ...ids.map((id) => h("option", { value: id }, id)));
-    if (!ids.includes(state.pack) && ids.length) {
-      setPack(ids.includes("ur-roman-en") ? "ur-roman-en" : ids[0]);
+    if (packs.length) {
+      const ids = packs.map((p) => p.id);
+      clear(ui.select, ...ids.map((id) => h("option", { value: id }, packName(id))));
+      if (!ids.includes(state.pack)) {
+        state.pack = ids.includes("ur-roman-en") ? "ur-roman-en" : ids[0];
+      }
     }
     setPack(state.pack);
   }
@@ -221,27 +206,20 @@ export async function initConsole() {
   });
   ui.packPill.addEventListener("click", () => selectTab("packs", { focusPanel: true }));
 
-  // ------------------------------------------------------------ samples
-  const sampleButtons = new Map();
-  for (const s of samples) {
-    const button = h(
-      "button",
-      { type: "button", class: "sample", "aria-pressed": "false", dataset: { id: s.id } },
-      h("span", { class: "sample-label" }, s.label),
-      h("span", { class: "sample-text" }, s.text),
-      h("span", { class: "sample-pack" }, packName(s.pack)),
-    );
-    button.addEventListener("click", () => {
-      loadSample(s);
-      run({ scroll: stacked.matches });
-    });
-    sampleButtons.set(s.id, button);
-    ui.samples.append(h("li", {}, button));
+  // ---------------------------------------------------------------- samples
+  const sampleButtons = new Map($$("[data-samples] .c-sample").map((b) => [b.dataset.id, b]));
+  const shown = new Map(samples.map((s) => [s.id, sampleDisplay(s)]));
+
+  // What to send: a sample shown with bullets is sent as recorded.
+  function outgoing() {
+    const value = ui.text.value.trim();
+    const hit = samples.find((s) => s.pack === state.pack && (shown.get(s.id) === value || s.text === value));
+    return hit ? hit.text : value;
   }
 
   function markSample() {
-    const text = ui.text.value.trim();
-    const hit = samples.find((s) => s.text === text && s.pack === state.pack);
+    const value = ui.text.value.trim();
+    const hit = samples.find((s) => s.pack === state.pack && (shown.get(s.id) === value || s.text === value));
     state.sample = hit ? hit.id : null;
     for (const [id, b] of sampleButtons) {
       b.setAttribute("aria-pressed", String(id === state.sample));
@@ -249,17 +227,37 @@ export async function initConsole() {
   }
 
   function loadSample(s) {
-    ui.text.value = s.text;
+    ui.text.value = shown.get(s.id);
     setPack(s.pack);
     markSample();
     setParam("sample", s.id);
-    const b = sampleButtons.get(s.id);
-    if (b && b.parentElement) {
-      const list = ui.samples;
-      if (list.scrollWidth > list.clientWidth + 4) {
-        list.scrollTo({ left: b.parentElement.offsetLeft - 16, behavior: reduced ? "auto" : "smooth" });
-      }
+    revealSample(s.id);
+  }
+
+  function revealSample(id) {
+    const b = sampleButtons.get(id);
+    const list = $("[data-samples]");
+    if (!b || list.scrollWidth <= list.clientWidth + 4) {
+      return;
     }
+    const pad = parseFloat(getComputedStyle(list).paddingLeft) || 16;
+    const lr = list.getBoundingClientRect();
+    const br = b.getBoundingClientRect();
+    if (br.left >= lr.left + pad - 1 && br.right <= lr.right - pad + 1) {
+      return;
+    }
+    list.scrollTo({ left: list.scrollLeft + br.left - lr.left - pad, behavior: reduced ? "auto" : "smooth" });
+  }
+
+  for (const s of samples) {
+    const b = sampleButtons.get(s.id);
+    if (!b) {
+      continue;
+    }
+    b.addEventListener("click", () => {
+      loadSample(s);
+      run({ scroll: stacked.matches });
+    });
   }
 
   ui.text.addEventListener("input", () => {
@@ -270,124 +268,50 @@ export async function initConsole() {
     }
   });
 
-  // ------------------------------------------------------------ drawer
-  let lastFocus = null;
-  function openDrawer(surface) {
-    lastFocus = document.activeElement;
-    tip.hide();
-    ui.drawer.hidden = false;
-    ui.scrim.hidden = false;
-    ui.main.inert = true;
-    ui.mast.inert = true;
-    renderGraph($("[data-drawer-body]"), $("[data-drawer-title]"), client, surface, state.pack);
-    if (!reduced) {
-      gsap.fromTo(ui.drawer, { xPercent: 100 }, { xPercent: 0, duration: 0.5, ease: "expo.out" });
-      gsap.fromTo(ui.scrim, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 });
-    }
-    $("[data-drawer-close]").focus();
-  }
-  function closeDrawer() {
-    if (ui.drawer.hidden) {
-      return;
-    }
-    const done = () => {
-      ui.drawer.hidden = true;
-      ui.scrim.hidden = true;
-      ui.main.inert = false;
-      ui.mast.inert = false;
-      if (lastFocus && lastFocus.isConnected) {
-        lastFocus.focus();
-      }
-    };
-    if (reduced) {
-      done();
-      return;
-    }
-    gsap.to(ui.scrim, { autoAlpha: 0, duration: 0.25 });
-    gsap.to(ui.drawer, { xPercent: 100, duration: 0.35, ease: "power3.in", onComplete: done });
-  }
-  $("[data-drawer-close]").addEventListener("click", closeDrawer);
-  ui.scrim.addEventListener("click", closeDrawer);
+  // ---------------------------------------------------------------- drawer
+  const drawer = createDrawer({
+    client,
+    getPack: () => state.pack,
+    reduced,
+    inertEls: [ui.main, ui.mast, ui.foot],
+    onOpen: () => tip.hide(),
+  });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !ui.drawer.hidden) {
-      event.preventDefault();
-      closeDrawer();
-    }
     if (event.key === "Escape") {
       tip.hide();
     }
   });
-  ui.drawer.addEventListener("keydown", (event) => {
-    if (event.key !== "Tab") {
-      return;
-    }
-    const focusables = $$("button, a[href], input, select, [tabindex='0']", ui.drawer).filter((el) => !el.disabled && el.offsetParent !== null);
-    if (!focusables.length) {
-      return;
-    }
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  });
+  window.addEventListener("scroll", () => tip.hide(), { passive: true });
 
   const actions = {
-    graph: openDrawer,
+    graph: (surface) => drawer.open(surface),
     review(result) {
       state.focusReview = result.message_id;
-      selectTab("insights", { focusPanel: false });
+      selectTab("review");
     },
   };
 
-  // ------------------------------------------------------------ errors
+  // ---------------------------------------------------------------- errors
   function showError(error) {
     const id = error.requestId ? ` Request ${error.requestId}.` : "";
-    clear(ui.error, h("span", {}, error.detail || "Service unavailable. Retry.", id));
+    clear(ui.error, error.detail || "Service unavailable. Retry.", id);
     if (error.code === "replay_miss") {
-      ui.error.append(" ", h("button", { type: "button", class: "link", onclick: openDialog }, "Connect an API"));
+      ui.error.append(" ", h("button", { type: "button", class: "c-link", onclick: openDialog }, "Connect an API"));
     }
     ui.error.hidden = false;
-    ui.result.classList.add("is-stale");
   }
 
-  // ------------------------------------------------------------ rail
-  function railReset(result) {
-    railItems.forEach((li, i) => {
-      li.classList.remove("is-on", "is-current");
-      const key = STAGES[i].key;
-      const ms = result ? result.timing_ms[key] : undefined;
-      $("[data-rail-ms]", li).textContent = ms !== undefined ? `${ms < 0.1 ? ms.toFixed(3) : ms.toFixed(2)} ms` : "";
-    });
-    ui.rail.dataset.done = "false";
-    gsap.set(ui.railFill, { scaleX: 0 });
-  }
-
-  function railStage(i) {
+  // ---------------------------------------------------------------- rail
+  function railSet(current, done) {
     railItems.forEach((li, k) => {
-      li.classList.toggle("is-on", k <= i);
-      li.classList.toggle("is-current", k === i);
+      li.classList.toggle("is-on", done || k <= current);
+      li.classList.toggle("is-current", !done && k === current);
     });
-    ui.rail.dataset.caption = `${i + 1}/8 · ${STAGES[i].name}`;
+    ui.rail.dataset.done = String(Boolean(done));
   }
 
-  function railDone(result) {
-    if (result) {
-      ui.rail.dataset.caption = `All 8 stages · ${result.timing_ms.total} ms`;
-    }
-    railItems.forEach((li) => li.classList.add("is-on"));
-    railItems.forEach((li) => li.classList.remove("is-current"));
-    ui.rail.dataset.done = "true";
-    gsap.set(ui.railFill, { scaleX: 1 });
-  }
-
-  // Scroll-spy: the rail marks the section currently under the rail.
   let spy = null;
-  function watchSections(sections) {
+  function watch(sections) {
     if (spy) {
       spy.disconnect();
     }
@@ -397,15 +321,13 @@ export async function initConsole() {
           return;
         }
         for (const e of entries) {
-          if (!e.isIntersecting) {
-            continue;
+          if (e.isIntersecting) {
+            const i = Number(e.target.dataset.i);
+            railItems.forEach((li, k) => li.classList.toggle("is-here", k === i));
           }
-          const i = Number(e.target.dataset.i);
-          const stage = i === 0 ? 1 : i === 7 ? 7 : i + 1;
-          railItems.forEach((li, k) => li.classList.toggle("is-here", k === stage));
         }
       },
-      { rootMargin: "-40% 0px -55% 0px" },
+      { rootMargin: "-35% 0px -60% 0px" },
     );
     sections.forEach((s) => spy.observe(s));
   }
@@ -415,7 +337,7 @@ export async function initConsole() {
     if (!a) {
       return;
     }
-    const target = document.querySelector(a.getAttribute("href"));
+    const target = $(a.getAttribute("href"));
     if (!target) {
       return;
     }
@@ -425,69 +347,68 @@ export async function initConsole() {
     target.focus({ preventScroll: true });
   });
 
-  function whenVisible(el, fn) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          io.disconnect();
-          fn();
-        }
-      },
-      { threshold: 0.12 },
-    );
-    io.observe(el);
-    state.observers.push(io);
-  }
-
-  // ------------------------------------------------------------ reveal
-  function reveal(parts, modelParts, result, instant) {
+  // ---------------------------------------------------------------- reveal
+  function reveal(sections, modelParts, instant) {
     if (state.tl) {
       state.tl.kill();
     }
-    state.observers.forEach((io) => io.disconnect());
-    state.observers = [];
-    const sections = parts.map((p) => p.el);
-    railReset(result);
-    watchSections(sections);
-    if (morph) {
-      morph.setData(shapeData(result));
-    }
+    watch(sections);
+    // Dashed context lines keep their dash pattern, so they fade instead of drawing.
+    const paths = (state.drawPath ? state.drawPath() : []).filter((p) => !p.classList.contains("is-ctx"));
     if (reduced || instant) {
-      railDone(result);
-      if (morph) {
-        morph.setStage(lastStage());
-      }
-      parts.forEach((p) => p.play(true));
+      railSet(7, true);
       return;
     }
-    if (morph) {
-      morph.setStage(0);
-    }
-    gsap.set(sections, { autoAlpha: 0, y: 18 });
+    railSet(-1, false);
+    gsap.set(sections, { autoAlpha: 0, y: 16 });
     gsap.set(modelParts, { autoAlpha: 0, y: 12 });
-    const tl = gsap.timeline({ onComplete: () => railDone(result) });
+    const tl = gsap.timeline({
+      onComplete: () => {
+        railSet(7, true);
+        if (state.drawPath) {
+          state.drawPath();
+        }
+        gsap.set([...sections, ...modelParts], { clearProps: "transform" });
+      },
+    });
     state.tl = tl;
-    const proxy = { s: 0 };
-    tl.to(proxy, { s: lastStage(), duration: STEP * 8, ease: "power1.inOut", onUpdate: () => morph && morph.setStage(proxy.s) }, 0);
-    tl.to(ui.railFill, { scaleX: 1, duration: STEP * 8, ease: "none" }, 0);
     for (let i = 0; i < 8; i++) {
-      const at = i * STEP;
-      tl.call(() => railStage(i), null, at);
-      const show = i === 0 ? [] : i === 7 ? [6, 7] : [i - 1];
-      show.forEach((k, j) => {
-        tl.to(sections[k], { autoAlpha: 1, y: 0, duration: 0.6, ease: "expo.out" }, at + j * 0.12);
-        tl.call(() => whenVisible(sections[k], () => parts[k].play(false)), null, at + j * 0.12);
-      });
+      tl.call(() => railSet(i, false), null, i * STEP);
+      tl.to(sections[i], { autoAlpha: 1, y: 0, duration: 0.7, ease: "expo.out" }, i * STEP);
     }
-    tl.to(modelParts, { autoAlpha: 1, y: 0, duration: 0.6, ease: "expo.out", stagger: 0.07 }, STEP * 8 - 0.1);
+    if (paths.length) {
+      tl.fromTo(paths, { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.7, ease: "expo.out", stagger: 0.02 }, 4 * STEP + 0.1);
+    }
+    const fork = sections[6].querySelector(".c-branch.is-on");
+    if (fork) {
+      tl.fromTo(fork, { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.7, ease: "expo.out" }, 6 * STEP + 0.1);
+    }
+    const bar = sections[7].querySelector(".c-tbar");
+    if (bar) {
+      tl.fromTo(bar, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "expo.out", clearProps: "clipPath" }, 7 * STEP + 0.1);
+    }
+    tl.to(modelParts, { autoAlpha: 1, y: 0, duration: 0.7, ease: "expo.out", stagger: 0.06 }, 8 * STEP + 0.05);
   }
 
-  // ------------------------------------------------------------ run
+  // Connectors follow the real node positions: redraw on any reflow of the path.
+  const redraw = () => {
+    if (state.drawPath && (!state.tl || !state.tl.isActive())) {
+      state.drawPath();
+    }
+  };
+  const pathObserver = new ResizeObserver(redraw);
+  new ResizeObserver(redraw).observe(ui.result);
+  if (document.fonts) {
+    document.fonts.ready.then(redraw);
+  }
+
+  // ---------------------------------------------------------------- run
   async function run(opts = {}) {
-    const text = ui.text.value.trim();
+    const text = outgoing();
     if (!text) {
       clear(ui.error, "Type a message or pick a sample.");
       ui.error.hidden = false;
+      ui.text.setAttribute("aria-invalid", "true");
       ui.text.focus();
       return;
     }
@@ -498,19 +419,25 @@ export async function initConsole() {
     ui.send.disabled = true;
     ui.sendLabel.textContent = "Running";
     ui.error.hidden = true;
-    ui.status.textContent = "Running…";
-    if (opts.scroll) {
-      ui.head.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-    }
+    ui.text.removeAttribute("aria-invalid");
     try {
       const result = await client.understand(text, state.pack);
-      ui.result.classList.remove("is-stale");
-      const parts = renderResult(ui.result, result, text, tip, actions);
+      tip.hide();
+      const { sections, drawPath } = renderResult(ui.result, result, tip, actions);
+      state.drawPath = drawPath;
+      pathObserver.disconnect();
+      const grid = ui.result.querySelector(".c-path");
+      if (grid) {
+        pathObserver.observe(grid);
+      }
       const modelParts = renderModel(ui.model, result);
-      ui.status.textContent = `${words(result.intent.id)} · ${result.route} · ${result.timing_ms.total} ms${client.live ? "" : " · replay"}`;
-      reveal(parts, modelParts, result, opts.instant);
+      ui.status.textContent = `${lower(result.intent.id)} · ${result.route === "HUMAN_PRIORITY" ? "person first" : result.route.toLowerCase()} · ${ms(result.timing_ms.total)} ms · ${client.live ? "Live" : "Replay"}`;
+      if (opts.scroll) {
+        ui.head.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      }
+      reveal(sections, modelParts, opts.instant);
     } catch (error) {
-      ui.status.textContent = "Last request failed";
+      ui.status.textContent = "The last request failed";
       showError(error);
     } finally {
       state.busy = false;
@@ -530,15 +457,20 @@ export async function initConsole() {
     }
   });
 
-  // ------------------------------------------------------------ tabs
+  // ---------------------------------------------------------------- tabs
   const tabs = $$("[role=tab]");
   function selectTab(id, opts = {}) {
-    if (!TAB_IDS.includes(id)) {
+    id = ALIAS[id] || id;
+    if (!TABS.includes(id)) {
       id = "live";
     }
     const changed = id !== state.tab;
+    if (!changed && !opts.force && !opts.focusPanel) {
+      return;
+    }
     state.tab = id;
     tip.hide();
+    document.documentElement.dataset.tab = id;
     for (const tab of tabs) {
       const on = tab.dataset.tab === id;
       tab.setAttribute("aria-selected", String(on));
@@ -547,16 +479,24 @@ export async function initConsole() {
     }
     const view = $("#view-" + id);
     if (changed && !reduced && !opts.initial) {
-      gsap.fromTo(view, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out", clearProps: "transform" });
+      gsap.fromTo(view, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "expo.out", clearProps: "transform,opacity,visibility" });
     }
     if (!opts.quiet) {
-      setParam("tab", id === "live" && opts.initial ? null : id);
+      setParam("tab", id === "live" ? null : id);
+      if (id !== "live") {
+        setParam("sample", null);
+      } else if (state.sample) {
+        setParam("sample", state.sample);
+      }
     }
     if (changed && !opts.initial) {
       window.scrollTo({ top: 0, behavior: "auto" });
     }
     if (opts.focusPanel) {
       view.focus({ preventScroll: true });
+    }
+    if (id === "live" && state.drawPath) {
+      requestAnimationFrame(() => state.drawPath());
     }
     if (id === "packs") {
       refreshPacks();
@@ -565,12 +505,12 @@ export async function initConsole() {
     if (id === "benchmark") {
       renderBenchmark($("[data-bench]"), client, reduced);
     }
-    if (id === "insights") {
-      loadInsights();
+    if (id === "review") {
+      loadReview();
     }
   }
 
-  function loadInsights() {
+  function loadReview() {
     renderInsights($("[data-insights]"), client, state.pack, reduced);
     renderReview(
       $("[data-review]"),
@@ -588,50 +528,53 @@ export async function initConsole() {
       },
       reduced,
     );
+    state.focusReview = null;
   }
 
   tabs.forEach((tab, i) => {
     tab.addEventListener("click", () => selectTab(tab.dataset.tab));
     tab.addEventListener("keydown", (event) => {
-      let next = null;
-      if (event.key === "ArrowRight") {
-        next = tabs[(i + 1) % tabs.length];
-      } else if (event.key === "ArrowLeft") {
-        next = tabs[(i - 1 + tabs.length) % tabs.length];
-      } else if (event.key === "Home") {
-        next = tabs[0];
-      } else if (event.key === "End") {
-        next = tabs[tabs.length - 1];
-      }
+      const keys = {
+        ArrowRight: tabs[(i + 1) % tabs.length],
+        ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length],
+        Home: tabs[0],
+        End: tabs[tabs.length - 1],
+      };
+      const next = keys[event.key];
       if (!next) {
         return;
       }
       event.preventDefault();
       next.focus();
+      next.scrollIntoView({ block: "nearest", inline: "nearest" });
       selectTab(next.dataset.tab);
     });
   });
-  $("[data-review-refresh]").addEventListener("click", loadInsights);
+  $("[data-review-refresh]").addEventListener("click", loadReview);
 
-  // ------------------------------------------------------------ boot
+  // ---------------------------------------------------------------- boot
   await client.connect(initialBase());
   paintConnection();
   await refreshPacks();
 
   const params = new URLSearchParams(location.search);
-  const tabParam = params.get("tab");
+  const tabParam = ALIAS[params.get("tab")] || params.get("tab");
   const sampleParam = params.get("sample");
-  const deepSample = samples.find((s) => s.id === sampleParam);
-  const firstTab = TAB_IDS.includes(tabParam) ? tabParam : "live";
-  state.tab = null;
-  selectTab(firstTab, { initial: true, quiet: true });
-  if (sampleParam && !deepSample) {
+  const deep = samples.find((s) => s.id === sampleParam);
+  if (sampleParam && !deep) {
     setParam("sample", null);
   }
-  const start = deepSample || samples.find((s) => s.pack === state.pack) || samples[0];
-  ui.text.value = start.text;
+  const first = TABS.includes(tabParam) ? tabParam : "live";
+  if (params.get("tab") && params.get("tab") !== first) {
+    setParam("tab", first === "live" ? null : first);
+  }
+  const start = deep || samples.find((s) => s.pack === state.pack) || samples[0];
+  ui.text.value = shown.get(start.id);
   setPack(start.pack);
   markSample();
-  // With no deep link, the first run lands in place so the console is never empty.
-  await run({ instant: firstTab !== "live" });
+  if (deep) {
+    revealSample(deep.id);
+  }
+  selectTab(first, { initial: true, quiet: true });
+  await run({ instant: first !== "live" });
 }

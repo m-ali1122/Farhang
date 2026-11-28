@@ -1,0 +1,34 @@
+---
+// Connection dialog: switch between the recorded replay and a live API.
+---
+
+<dialog class="c-dialog" data-conn-dialog aria-labelledby="conn-title">
+  <form class="c-dialog-body" data-conn-form novalidate>
+    <div class="c-dialog-head">
+      <h2 id="conn-title" class="h3">Connection</h2>
+      <button type="button" class="c-icon-btn" data-conn-close aria-label="Close">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+      </button>
+    </div>
+    <p class="c-dialog-mode" data-dialog-mode></p>
+    <div class="c-field">
+      <label for="conn-url">API address</label>
+      <input
+        id="conn-url"
+        type="url"
+        inputmode="url"
+        autocomplete="url"
+        spellcheck="false"
+        placeholder="http://127.0.0.1:8000"
+        aria-describedby="conn-help conn-error"
+        data-conn-input
+      />
+      <p id="conn-help" class="c-help">The API must allow this origin. Only the address is saved, in this browser.</p>
+      <p id="conn-error" class="c-error" role="alert" data-conn-error hidden></p>
+    </div>
+    <div class="c-dialog-actions">
+      <button type="button" class="btn btn-ghost" data-conn-replay>Use replay</button>
+      <button type="submit" class="btn btn-primary" data-conn-submit>Connect</button>
+    </div>
+  </form>
+</dialog>

@@ -1,0 +1,24 @@
+---
+// Right slide-in panel that explains one word's neighbourhood in the graph.
+---
+
+<div class="c-scrim" data-scrim hidden></div>
+<aside
+  class="c-drawer on-night"
+  data-drawer
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="drawer-title"
+  hidden
+>
+  <div class="c-drawer-head">
+    <div>
+      <p class="label">In the graph</p>
+      <h2 id="drawer-title" class="c-drawer-title" data-drawer-title></h2>
+    </div>
+    <button type="button" class="c-icon-btn" data-drawer-close aria-label="Close the graph panel">
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+    </button>
+  </div>
+  <div class="c-drawer-body" data-drawer-body></div>
+</aside>
