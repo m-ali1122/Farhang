@@ -1,4 +1,4 @@
-Status: draft, awaiting owner sign-off
+Status: approved by the owner on 2026-11-28 (signed off in the build session); labelling may proceed
 
 # Farhang annotation guidelines
 
