@@ -1,0 +1,28 @@
+{
+  "created_at": "1970-01-01T00:00:00+05:00",
+  "gold_sha256": "305194d98640090734734e1201e821f8fa96cfa29ac6a24e5c99954dc4f6d7cc",
+  "items_sha256": "17cdb556680256016f7706ac2922d766645aef30162f4290df9bbc43987d3f61",
+  "kappa": null,
+  "label_counts": {
+    "account_blocked": 5,
+    "balance_inquiry": 5,
+    "bill_payment_issue": 3,
+    "card_activation_pin": 4,
+    "card_block": 5,
+    "charges_dispute": 4,
+    "complaint_status": 4,
+    "fraud_report": 6,
+    "login_otp_issue": 7,
+    "out_of_scope": 5,
+    "refund_request": 6,
+    "statement_request": 5,
+    "talk_to_human": 5,
+    "transfer_failed": 4,
+    "unauthorized_transaction": 4
+  },
+  "n_items": 72,
+  "n_writers": 7,
+  "privacy_version": "1.0",
+  "tokenizer_version": "1.0",
+  "version": "v1"
+}
