@@ -4,6 +4,8 @@ import { fixed, pct } from "../../lib/view.js";
 import { samples, intents } from "../../lib/api.js";
 import { mountRadial, destroyGraph } from "./graph.js";
 
+export { renderBenchmark } from "./benchmark.js";
+
 function packName(id) {
   if (id.startsWith("hi-")) {
     return "Hindi-English";
@@ -87,58 +89,6 @@ export async function renderCompare(root, client) {
   }
 }
 
-function genericTable(rows) {
-  const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))];
-  return h(
-    "table",
-    { class: "table" },
-    h("thead", {}, h("tr", {}, keys.map((k) => h("th", { scope: "col" }, k)))),
-    h(
-      "tbody",
-      {},
-      rows.map((r) =>
-        h(
-          "tr",
-          {},
-          keys.map((k) => {
-            const v = r[k];
-            const text = v === null || v === undefined ? "n/a" : typeof v === "object" ? JSON.stringify(v) : String(v);
-            return h("td", { title: v === null ? "Metric not available for this system" : null }, text);
-          }),
-        ),
-      ),
-    ),
-  );
-}
-
-export async function renderBenchmark(root, client) {
-  clear(root, h("p", { class: "muted" }, "Loading results…"));
-  try {
-    const body = await client.benchmark();
-    const tableKey = Object.keys(body).find((k) => Array.isArray(body[k]) && body[k].every((r) => r && typeof r === "object"));
-    const parts = [];
-    if (tableKey) {
-      parts.push(h("h2", { class: "h3" }, tableKey), genericTable(body[tableKey]));
-    }
-    parts.push(h("details", { class: "raw" }, h("summary", {}, "scores.json as returned"), h("pre", { class: "json" }, JSON.stringify(body, null, 2))));
-    clear(root, ...parts);
-  } catch (error) {
-    if (error.status === 404) {
-      clear(
-        root,
-        h(
-          "div",
-          { class: "empty-state" },
-          h("p", { class: "h3" }, "No results yet: run the referee."),
-          h("p", { class: "muted" }, "results/scores.json has not been generated. Placeholder numbers are never shown here."),
-          h("pre", { class: "json" }, "python benchmark/referee.py"),
-        ),
-      );
-      return;
-    }
-    clear(root, errorBox(error));
-  }
-}
 
 export async function renderInsights(root, client, pack) {
   clear(root, h("p", { class: "muted" }, "Loading insights…"));
