@@ -25,7 +25,8 @@ def _grams(text: str) -> set[str]:
     return {text[i:i + 3] for i in range(len(text) - 2)}
 
 
-def _create(lang: str, seed: int, all_test: bool, root: Path = _ROOT) -> dict:
+def _create(lang: str, seed: int, all_test: bool, root: Path = _ROOT,
+            fractions: tuple[float, float, float] = (0.60, 0.15, 0.25)) -> dict:
     records = []
     seen = set()
     with (root / "human" / lang / "messages.jsonl").open(encoding="utf-8") as handle:
@@ -72,7 +73,7 @@ def _create(lang: str, seed: int, all_test: bool, root: Path = _ROOT) -> dict:
     # Place large groups first and minimise deviation from target message counts.
     components.sort(key=len, reverse=True)
     assigned = {split: [] for split in _SPLITS}
-    targets = dict(zip(_SPLITS, (0.60, 0.15, 0.25)))
+    targets = dict(zip(_SPLITS, fractions))
     for group in components:
         if all_test:
             chosen = "test"
@@ -81,6 +82,10 @@ def _create(lang: str, seed: int, all_test: bool, root: Path = _ROOT) -> dict:
                 (len(assigned[t]) + (len(group) if t == s else 0) - targets[t] * len(records)) ** 2
                 for t in _SPLITS))
         assigned[chosen].extend(group)
+
+    # Messages that near-copy the form's prompt wording would inflate scores: never in test.
+    prompt_copies = [row["msg_id"] for row in assigned["test"] if "prompt_copy" in str(row.get("notes", ""))]
+    assigned["test"] = [row for row in assigned["test"] if "prompt_copy" not in str(row.get("notes", ""))]
 
     flags = []
     for i, left_split in enumerate(_SPLITS):
@@ -98,7 +103,7 @@ def _create(lang: str, seed: int, all_test: bool, root: Path = _ROOT) -> dict:
     destination = root / "splits" / lang
     destination.mkdir(parents=True, exist_ok=True)
     manifest = {"seed": seed, "writers": {}, "counts_per_intent": {},
-                "sha256": {}, "near_duplicates": flags}
+                "sha256": {}, "near_duplicates": flags, "prompt_copies_removed_from_test": prompt_copies}
     for split in _SPLITS:
         rows = assigned[split]
         content = "".join(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n" for row in rows).encode("utf-8")
@@ -115,8 +120,10 @@ def _main() -> int:
     parser.add_argument("--lang", required=True, choices=("ur", "hi"))
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--all-test", action="store_true")
+    parser.add_argument("--fractions", type=float, nargs=3, default=[0.60, 0.15, 0.25],
+                        metavar=("TRAIN", "DEV", "TEST"), help="target message shares per split")
     args = parser.parse_args()
-    _create(args.lang, args.seed, args.all_test or args.lang == "hi")
+    _create(args.lang, args.seed, args.all_test or args.lang == "hi", fractions=tuple(args.fractions))
     return 0
 
 

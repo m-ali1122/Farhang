@@ -1,0 +1,122 @@
+{
+  "counts_per_intent": {
+    "dev": {
+      "account_blocked": 3,
+      "balance_inquiry": 3,
+      "bill_payment_issue": 3,
+      "card_activation_pin": 3,
+      "card_block": 3,
+      "charges_dispute": 3,
+      "complaint_status": 3,
+      "fraud_report": 2,
+      "login_otp_issue": 4,
+      "out_of_scope": 2,
+      "refund_request": 3,
+      "statement_request": 3,
+      "talk_to_human": 2,
+      "transfer_failed": 2,
+      "unauthorized_transaction": 3
+    },
+    "test": {
+      "account_blocked": 5,
+      "balance_inquiry": 5,
+      "bill_payment_issue": 3,
+      "card_activation_pin": 4,
+      "card_block": 5,
+      "charges_dispute": 5,
+      "complaint_status": 4,
+      "fraud_report": 5,
+      "login_otp_issue": 7,
+      "out_of_scope": 6,
+      "refund_request": 5,
+      "statement_request": 5,
+      "talk_to_human": 5,
+      "transfer_failed": 5,
+      "unauthorized_transaction": 3
+    },
+    "train": {
+      "account_blocked": 10,
+      "balance_inquiry": 10,
+      "bill_payment_issue": 11,
+      "card_activation_pin": 10,
+      "card_block": 10,
+      "charges_dispute": 11,
+      "complaint_status": 10,
+      "fraud_report": 9,
+      "login_otp_issue": 11,
+      "out_of_scope": 7,
+      "refund_request": 10,
+      "statement_request": 10,
+      "talk_to_human": 11,
+      "transfer_failed": 9,
+      "unauthorized_transaction": 10
+    }
+  },
+  "near_duplicates": [],
+  "prompt_copies_removed_from_test": [
+    "ur-000029",
+    "ur-000319",
+    "ur-000320",
+    "ur-000321",
+    "ur-000322",
+    "ur-000323",
+    "ur-000324",
+    "ur-000325",
+    "ur-000326",
+    "ur-000328",
+    "ur-000329",
+    "ur-000330",
+    "ur-000331",
+    "ur-000332",
+    "ur-000131",
+    "ur-000132",
+    "ur-000133",
+    "ur-000134",
+    "ur-000135",
+    "ur-000136",
+    "ur-000137",
+    "ur-000138",
+    "ur-000139",
+    "ur-000140",
+    "ur-000141",
+    "ur-000142",
+    "ur-000143"
+  ],
+  "seed": 13,
+  "sha256": {
+    "dev": "561c8ef40291f6ddc2a6be6a5274c1fc0b07da5ad046d5524a21cf4f4f988161",
+    "test": "89c6eb91a281226d51b10a6b6242b320982fb01cfddb5e58ed447b78ef9799a5",
+    "train": "49c2d66ed6b44a2f379de0e2b4897a5733a1fd23250e9f2ac40072dc84c2ff4c"
+  },
+  "writers": {
+    "dev": [
+      "6JW3",
+      "DNAH",
+      "WFEB",
+      "X9WM",
+      "YJJF"
+    ],
+    "test": [
+      "4QLB",
+      "8E84",
+      "9897",
+      "JSLL",
+      "RABA",
+      "XSNA",
+      "YPP9"
+    ],
+    "train": [
+      "3M8G",
+      "8N4S",
+      "97C7",
+      "DQD6",
+      "GQB3",
+      "JADE",
+      "LU5A",
+      "NKR8",
+      "RUX9",
+      "SHM3",
+      "WRNV"
+    ]
+  }
+}

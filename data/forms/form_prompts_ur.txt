@@ -1,0 +1,16 @@
+# The 15 scenario prompts exactly as shown in the team Google Form (2026-11-28), in scenario order.
+Balance Check karna hai
+Kisi ko paise bheje, account se kat gaye par usko mile nahi
+Card gum ya chori ho gaya, block karwana hai
+Naya card activate karna hai ya PIN banana hai
+Galat number pe paise chale gaye, wapis chahiye
+Kisi ne bank ke naam pe call karke OTP ya PIN maanga
+Account se paise nikle jo tumne nahi nikale
+Account block ya freeze ho gaya
+App mein login nahi ho raha ya OTP nahi aa raha
+Bill pay kiya, abhi tak pending dikha raha hai
+Koi charges kat gaye, pata nahi kis cheez ke
+Pichle kuch mahino ki statement chahiye
+Pehle complaint ki thi, uska kya bana
+Seedha kisi banday se baat karni hai
+Kuch bhi jo bank se related na ho

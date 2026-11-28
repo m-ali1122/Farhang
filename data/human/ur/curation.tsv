@@ -1,0 +1,67 @@
+# Label review of data/human/ur/messages_raw.jsonl (team Google Form, 25 respondents, 2026-11-28).
+# Reviewer: integrator, following data/guidelines.md. Every row not listed here keeps its scenario label.
+# action: drop | relabel.  Rows are applied by data/curate.py; the owner can edit this file and re-run it.
+msg_id	action	new_intent	reason
+ur-000016	drop		not a request (unclear statement about waiting)
+ur-000035	relabel	out_of_scope	asks HOW to pay a bill; bill_payment_issue is paid-but-pending only
+ur-000040	relabel	charges_dispute	written under "not banking" but disputes a recurring deduction
+ur-000055	drop		"no idea": not a message
+ur-000057	relabel	out_of_scope	too vague for any intent ("mishandling of money")
+ur-000061	drop		"confirmation of otp": ambiguous (not a fraud report)
+ur-000066	relabel	out_of_scope	too vague for any intent ("transaction query")
+ur-000084	drop		copied the prompt wording with the meaning reversed
+ur-000144	drop		copied the prompt text, not a message
+ur-000159	drop		copied the prompt text, not a message
+ur-000179	drop		joke, intent unclear
+ur-000180	drop		incoherent, intent unclear
+ur-000181	drop		"No receive": too short to label
+ur-000184	drop		"Tracert 28.11.2026": not a request
+ur-000185	drop		"Message seen, but no reply": not clearly about a complaint
+ur-000187	drop		ambiguous question, intent unclear
+ur-000218	drop		unclear request
+ur-000219	relabel	out_of_scope	too vague for any intent
+ur-000223	relabel	login_otp_issue	asks the bank to send an OTP (delivery), not a fraud report
+ur-000232	drop		survey-style answer ("Nhi"), respondent misread the form
+ur-000233	drop		survey-style answer
+ur-000234	drop		survey-style answer
+ur-000236	drop		survey-style answer
+ur-000237	drop		survey-style answer, respondent misread the form
+ur-000238	drop		survey-style answer
+ur-000239	drop		survey-style answer
+ur-000240	drop		survey-style answer
+ur-000241	drop		survey-style answer
+ur-000242	drop		survey-style answer
+ur-000243	drop		survey-style answer
+ur-000244	drop		survey-style answer
+ur-000245	drop		survey-style answer, respondent misread the form
+ur-000246	drop		survey-style answer
+ur-000247	drop		survey-style answer
+ur-000248	drop		survey-style answer
+ur-000249	drop		survey-style answer
+ur-000250	drop		survey-style answer
+ur-000251	drop		survey-style answer
+ur-000252	drop		survey-style answer
+ur-000253	drop		survey-style answer
+ur-000254	drop		survey-style answer
+ur-000256	drop		survey-style answer
+ur-000257	drop		survey-style answer
+ur-000258	drop		survey-style answer
+ur-000259	drop		survey-style answer
+ur-000281	drop		ambiguous slang, intent unclear
+ur-000284	drop		unrelated phrase under the bill scenario
+ur-000286	drop		"seenzone pr mat choro": not clearly a complaint-status request
+ur-000289	drop		survey-style answer, respondent misread the form
+ur-000290	drop		survey-style answer
+ur-000291	drop		survey-style answer
+ur-000292	drop		survey-style answer
+ur-000293	drop		survey-style answer
+ur-000294	drop		survey-style answer
+ur-000295	drop		survey-style answer
+ur-000296	drop		survey-style answer
+ur-000298	drop		too short to tell (no request)
+ur-000299	drop		survey-style answer
+ur-000300	drop		survey-style answer
+ur-000301	drop		survey-style answer
+ur-000302	drop		survey-style answer
+ur-000318	drop		copied the prompt text, not a message
+ur-000333	drop		copied the prompt text, not a message
