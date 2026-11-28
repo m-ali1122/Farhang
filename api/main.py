@@ -193,6 +193,11 @@ def create_app(root: Path | None = None, pipeline=None) -> FastAPI:
         pk = get_pack(pack)
         return queries.explain_surface(pk.graph, surface, app.state.cfg, pk)
 
+    @app.get("/v1/graph/export")
+    def graph_export(pack: str):
+        pk = get_pack(pack)
+        return queries.export_graph(pk.graph, app.state.cfg, pk)
+
     @app.get("/v1/insights")
     def get_insights(frm: datetime | None = Query(None, alias="from"), to: datetime | None = None,
                      region: str | None = None, pack: str | None = None):

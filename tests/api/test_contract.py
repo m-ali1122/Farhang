@@ -109,3 +109,11 @@ def test_errors_never_echo_input(client):
     assert response.status_code == 422
     assert "secret" not in response.text
 
+
+
+def test_graph_export_is_whole_and_consistent(client):
+    body = client.get("/v1/graph/export", params={"pack": "xx-mini"}).json()
+    ids = {n["id"] for n in body["nodes"]}
+    assert body["pack"] == "xx-mini" and body["counts"]["canonical"] >= 1
+    assert all(link["source"] in ids and link["target"] in ids for link in body["links"])
+    assert client.get("/v1/graph/export", params={"pack": "nope"}).status_code == 404

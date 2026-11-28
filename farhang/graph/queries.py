@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from farhang.normalise.phonetic import phonetic_key
 from farhang.types import AppConfig, ExplanationStep, GraphStore, Pack, UnderstandResult
 
-__all__ = ["explain_surface", "path_for"]
+__all__ = ["explain_surface", "export_graph", "path_for"]
 
 _MAX_NODES = 200
 _CANDIDATES = 5
@@ -221,3 +221,61 @@ def path_for(result: UnderstandResult, cfg: AppConfig) -> list[ExplanationStep]:
     for concept_set, intent, weight in result.intent.signature_matches:
         add(concept_set, intent, "SIGNALS", weight)
     return steps
+
+
+def export_graph(store: GraphStore, cfg: AppConfig, pack: Pack) -> dict:  # type: ignore[type-arg]
+    """Whole-pack graph for visualisation: surface -> canonical/phrase -> concept -> intent."""
+    variants = getattr(store, "variants", {})
+    expresses = getattr(store, "expresses", {})
+    nodes: dict[str, dict] = {}  # type: ignore[type-arg]
+    links: list[dict] = []  # type: ignore[type-arg]
+
+    def canon(cluster_id: str) -> str:
+        nid = f"c:{cluster_id}"
+        if nid not in nodes:
+            nodes[nid] = {"id": nid, "kind": "canonical", "label": _cluster_text(store, cluster_id),
+                          "lid": _cluster_lid(store, cluster_id), "surfaces": 0}
+        return nid
+
+    for surface, (cluster_id, weight, source) in sorted(variants.items()):
+        cid = canon(cluster_id)
+        nodes[cid]["surfaces"] += 1
+        if surface == _norm(nodes[cid]["label"]):
+            continue
+        sid = f"s:{surface}"
+        nodes[sid] = {"id": sid, "kind": "surface", "label": surface, "source": source,
+                      "freq": int(getattr(store, "freq", {}).get(surface, 1))}
+        links.append({"source": sid, "target": cid, "kind": "variant_of", "via": source,
+                      "weight": round(float(weight), 4)})
+    used: set[str] = set()
+    for key, concept_links in sorted(expresses.items()):
+        hit = store.canonical_of(key) if " " not in key else None
+        if hit is not None:
+            frm = canon(hit[0])
+        else:
+            frm = f"p:{key}"
+            nodes.setdefault(frm, {"id": frm, "kind": "phrase", "label": key})
+        for concept, weight, source in concept_links:
+            kid = f"k:{concept}"
+            nodes.setdefault(kid, {"id": kid, "kind": "concept", "label": concept})
+            used.add(concept)
+            links.append({"source": frm, "target": kid, "kind": "expresses", "via": source,
+                          "weight": round(float(weight), 4)})
+    for item in _intents_for([{"concept": c} for c in sorted(used)], cfg):
+        iid = f"i:{item['intent']}"
+        nodes.setdefault(iid, {"id": iid, "kind": "intent", "label": item["intent"]})
+        for concept in item["concept_set"].split("+"):
+            if concept in used:
+                links.append({"source": f"k:{concept}", "target": iid, "kind": "signals",
+                              "via": item["role"], "weight": 1.0})
+    seen: set[tuple[str, str, str]] = set()
+    unique = []
+    for link in links:
+        key3 = (link["source"], link["target"], link["kind"])
+        if key3 not in seen:
+            seen.add(key3)
+            unique.append(link)
+    counts: dict[str, int] = {}
+    for node in nodes.values():
+        counts[node["kind"]] = counts.get(node["kind"], 0) + 1
+    return {"pack": pack.id, "counts": counts, "nodes": list(nodes.values()), "links": unique}
