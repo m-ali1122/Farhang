@@ -5,7 +5,8 @@ import { shapeData } from "../../lib/view.js";
 import { createMorph } from "../gl/morph.js";
 import { prefersReducedMotion } from "../gl/stipple.js";
 import { renderResult, renderModel, createTip } from "./live.js";
-import { renderPacks, renderCompare, renderBenchmark, renderInsights, renderReview, renderGraph } from "./panels.js";
+import { renderPacks, renderCompare, renderBenchmark, renderInsights, renderReview, renderGraph, renderGraphExplorer } from "./panels.js";
+import { mountFlow, destroyGraph } from "./graph.js";
 
 const PACK_KEY = "farhang.pack";
 
@@ -47,6 +48,13 @@ export async function initConsole() {
     connInput: $("[data-conn-input]"),
     connError: $("[data-conn-error]"),
     drawer: $("[data-drawer]"),
+    liveGraph: $("[data-live-graph]"),
+    liveGraphCanvas: $("[data-live-graph-canvas]"),
+    graphForm: $("[data-graph-form]"),
+    graphInput: $("[data-graph-input]"),
+    graphStatus: $("[data-graph-status]"),
+    graphCanvas: $("[data-graph-canvas]"),
+    graphLayers: $("[data-graph-layers]"),
   };
 
   let morph = null;
@@ -209,9 +217,14 @@ export async function initConsole() {
       const sections = renderResult(ui.result, result, text, tip, actions);
       const modelParts = renderModel(ui.model, result);
       ui.status.textContent = `${result.timing_ms.total} ms · ${result.pack_version}${client.live ? "" : " · replay"}`;
+      ui.liveGraph.hidden = false;
+      mountFlow(ui.liveGraphCanvas, result);
       reveal(sections, modelParts, result);
     } catch (error) {
       ui.status.textContent = "Last request failed";
+      ui.liveGraph.hidden = true;
+      destroyGraph(ui.liveGraphCanvas);
+      ui.liveGraphCanvas.replaceChildren();
       showError(error);
     } finally {
       state.busy = false;
@@ -228,6 +241,15 @@ export async function initConsole() {
       event.preventDefault();
       run();
     }
+  });
+
+  ui.graphForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const surface = ui.graphInput.value.trim();
+    if (!surface) {
+      return;
+    }
+    renderGraphExplorer(ui.graphStatus, ui.graphCanvas, ui.graphLayers, client, surface, state.pack, () => ui.conn.click());
   });
 
   // Tabs with arrow-key support.
