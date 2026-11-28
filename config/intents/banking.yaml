@@ -1,6 +1,6 @@
 version: "1.0"
 domain: banking
-combine: {alpha: 0.8}  # provisional: rule softmax over fired intents (2026-11-28); held-out Urdish 0.890, Banking77 0.955; re-tune on human dev
+combine: {alpha: 0.8}  # tuned on the HUMAN dev split (alpha sweep best 0.6-1.0 tie; 0.8 keeps rules active)
 intents:
   # Balance lookup does not require money movement or an account issue.
   balance_inquiry:

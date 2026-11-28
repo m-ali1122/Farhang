@@ -1,50 +1,52 @@
 {
   "calibration": {
-    "dev_ece_after": 0.0103,
-    "dev_ece_before": 0.0671,
-    "dev_nll_after": 0.155,
-    "dev_nll_before": 0.206,
-    "dev_size": 750,
-    "temperature": 0.6
+    "dev_ece_after": 0.0732,
+    "dev_ece_before": 0.1507,
+    "dev_nll_after": 0.3453,
+    "dev_nll_before": 0.4142,
+    "dev_size": 42,
+    "temperature": 0.55
   },
   "candidates": {
     "tfidf": {
-      "accuracy": 0.948,
-      "macro_f1": 0.9255,
-      "train_secs": 2.4
+      "accuracy": 0.9048,
+      "macro_f1": 0.9144,
+      "train_secs": 2.9
     }
   },
   "caveat": "dev metrics are on held-out synthetic/noise data; headline numbers come only from the frozen human benchmark",
   "data_files": [
     "banking77_train_mapped.jsonl",
+    "dev.jsonl",
     "gen_1.jsonl",
     "gen_2.jsonl",
     "gen_3.jsonl",
     "gen_4.jsonl",
     "gen_5.jsonl",
     "gen_6.jsonl",
-    "team_v3_oos.jsonl"
+    "team_v3_oos.jsonl",
+    "train.jsonl"
   ],
   "data_sources": {
     "external": 2962,
-    "human": 0,
+    "human": 191,
     "noise": 0,
     "synthetic": 2039
   },
   "dev_metrics": {
-    "accuracy": 0.948,
-    "macro_f1": 0.9255,
-    "train_secs": 2.4
+    "accuracy": 0.9048,
+    "macro_f1": 0.9144,
+    "train_secs": 2.9
   },
-  "dev_size": 750,
+  "dev_size": 42,
   "domain": "banking",
   "external_models": [],
   "featurised_with": "ur-roman-en@1.0",
-  "git_sha": "fdc573394115248c42d840ee4df6658df76102eb",
+  "git_sha": "249f033b7592074edafc373eab4cf1a1299d705e",
   "name": "intent-tfidf",
   "seed": 13,
-  "sha256": "9c126c3190268abb21130dfac567641a2e5978a396995d24d0c31ab92fac6872",
-  "size_bytes": 1863056,
-  "train_size": 4251,
-  "trained_at": "2026-11-28T21:27:36+05:00"
+  "sha256": "167ce8979030ada0c72ba526c3d831fb91d4cf709b4c0d274a2475e60ba5c531",
+  "size_bytes": 2079092,
+  "train_size": 5746,
+  "trained_at": "2026-11-28T22:10:01+05:00"
 }

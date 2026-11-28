@@ -188,6 +188,8 @@ def main() -> None:
     ap.add_argument("--model", choices=["auto", "tfidf", "embed", "hybrid"], default="auto")
     ap.add_argument("--embed-scale", type=float, default=1.0, help="hybrid: weight of the embedding block")
     ap.add_argument("--dev-frac", type=float, default=0.15)
+    ap.add_argument("--human-weight", type=int, default=1,
+                    help="repeat each source=human TRAINING record this many times (sample weighting)")
     ap.add_argument("--dev-data", nargs="*", default=None,
                     help="explicit dev set (e.g. data/splits/ur/dev.jsonl): used ONLY for calibration and "
                          "alpha/tau tuning; all --data records are then training records")
@@ -222,6 +224,9 @@ def main() -> None:
         tr, dv = list(range(n_train_only)), list(range(n_train_only, len(recs)))
     else:
         tr, dv = stratified_split(recs, args.dev_frac, rng)
+    if args.human_weight > 1:  # upweight scarce human training data (dev records are never repeated)
+        tr = tr + [i for i in tr if recs[i].get("source") == "human"] * (args.human_weight - 1)
+        print(f"human training records weighted x{args.human_weight}")
     concept_ids = sorted(cfg.concepts)
     ftr, ytr = [feats[i] for i in tr], [y[i] for i in tr]
     fdv, ydv = [feats[i] for i in dv], [y[i] for i in dv]
