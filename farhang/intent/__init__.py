@@ -24,10 +24,19 @@ _RULE_T = 0.5
 
 
 def _softmax(scores: dict[str, float], t: float) -> dict[str, float]:
-    m = max(scores.values())
-    ex = {k: math.exp((v - m) / t) for k, v in scores.items()}
+    """Softmax over the intents whose signatures FIRED; non-firing intents get 0.
+
+    A softmax over all intents would hand most of the mass to intents with no evidence (one clean
+    match among 15 intents got only 0.345 at t=0.5), so rules could never reach tau on their own
+    and zero-label packs could not route HANDLE (ADR-0009 amendment, 2026-11-28).
+    """
+    fired = {k: v for k, v in scores.items() if v > 0}
+    if not fired:
+        return {k: 0.0 for k in scores}
+    m = max(fired.values())
+    ex = {k: math.exp((v - m) / t) for k, v in fired.items()}
     z = sum(ex.values())
-    return {k: v / z for k, v in ex.items()}
+    return {k: ex[k] / z if k in ex else 0.0 for k in scores}
 
 
 def predict(features: IntentFeatures, cfg: AppConfig, models: ModelBundle) -> IntentResult:
