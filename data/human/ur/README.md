@@ -30,11 +30,12 @@ guidelines were signed off by the owner on 2026-11-28. Labels were reviewed by t
 labelled all 291 messages independently (`annotator2_labels.tsv`). Agreement before adjudication:
 **0.938 raw, Cohen's kappa 0.934** (n = 291). The 18 disagreements were resolved with the
 guidelines' tie-breaks: 10 changed to the second annotator's label, 8 kept (recorded in
-`curation.tsv`). Both annotators are not native-speaker humans' independent judgements of
-customer intent; treat the kappa as label consistency, not ground truth. Token-level language
+`curation.tsv`). **Both annotators are AI models** (the integrator agent and Codex), not
+native-speaker humans: the kappa measures consistency in applying the guidelines, not human
+agreement, and is not a substitute for a human annotation pass. Token-level language
 labels were not collected.
 
-**Limitations:** small (7 test writers, 3-4 messages per intent in test, so confidence intervals
+**Limitations:** small (7 test writers, 3-7 messages per intent in test, so confidence intervals
 are wide); written to scenario prompts, so it estimates performance on this collection protocol,
 not real traffic; about 55% of messages are mostly English; a few messages contain a first name
 of a contact (no surnames, numbers or addresses).
