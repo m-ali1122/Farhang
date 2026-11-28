@@ -152,3 +152,149 @@ len den	TRANSACTION
 lenden	TRANSACTION
 bhugtan	TRANSACTION
 payment	TRANSACTION
+# --- extended concept phrases 2026-11-28 ---
+paise kat gaye	DEBITED,MONEY
+amount chala gaya	DEBITED,MONEY
+deduct ho gaya	DEBITED
+debit ho gaya	DEBITED
+paise nikal gaye	DEBITED,MONEY
+galti se kat gaya	DEBITED
+balance kam ho gaya	DEBITED,BALANCE
+khate se paise kat gaye	DEBITED,MONEY,ACCOUNT
+reflect nahi hua	NOT_RECEIVED
+credit nahi hua	NOT_RECEIVED
+jama nahi hua	NOT_RECEIVED
+pahucha nahi	NOT_RECEIVED
+paise nahi pahuche	NOT_RECEIVED,MONEY
+transfer nahi pahucha	NOT_RECEIVED,TRANSFER
+credit nahi aaya	NOT_RECEIVED
+not credited	NOT_RECEIVED
+not reflected	NOT_RECEIVED
+never received	NOT_RECEIVED
+didn't receive	NOT_RECEIVED
+hasn't arrived	NOT_RECEIVED
+not in my account	NOT_RECEIVED
+paise wapas chahiye	REFUND,MONEY
+refund karo	REFUND
+refund chahiye	REFUND
+reverse karo	REFUND
+transaction reverse karo	REFUND,TRANSACTION
+payment reverse karo	REFUND,TRANSACTION
+do baar kata	REFUND,DEBITED
+double charge	REFUND
+double debit	REFUND
+charged twice	REFUND
+money back	REFUND
+refund my money	REFUND,MONEY
+paise return karo	REFUND,MONEY
+card chalu karo	CARD,ACTIVATE
+card activate karo	CARD,ACTIVATE
+card activate kaise karein	CARD,ACTIVATE
+activate kaise karein	ACTIVATE
+activation kaise karein	ACTIVATE
+card activate nahi ho raha	CARD,ACTIVATE
+inactive dikha raha	ACTIVATE
+new card activate	CARD,ACTIVATE
+card enable karo	CARD,ACTIVATE
+activate my card	CARD,ACTIVATE
+pin bhool gaya	PIN
+pin yaad nahi	PIN
+pin reset karo	PIN
+pin change karo	PIN
+pin badalna hai	PIN
+pin enter nahi ho raha	PIN
+forgot my pin	PIN
+change my pin	PIN
+card pin change	CARD,PIN
+card kho gaya	CARD,LOST
+card gum ho gaya	CARD,LOST
+chori ho gaya	LOST
+gum ho gaya	LOST
+card missing hai	CARD,LOST
+card nahi mil raha	CARD,LOST
+lost my card	CARD,LOST
+someone stole my card	CARD,LOST
+card block karo	CARD,BLOCK
+card freeze karo	CARD,BLOCK
+card band karo	CARD,BLOCK
+block my card	CARD,BLOCK
+maine approve nahi kiya	UNAUTHORIZED
+maine payment nahi ki	UNAUTHORIZED,TRANSACTION
+maine yeh transaction nahi ki	UNAUTHORIZED,TRANSACTION
+mujhe pata nahi yeh transaction	UNAUTHORIZED,TRANSACTION
+bina permission use hua	UNAUTHORIZED
+bina anumati ke hua	UNAUTHORIZED
+not done by me	UNAUTHORIZED
+not recognise	UNAUTHORIZED
+i did not make this payment	UNAUTHORIZED,TRANSACTION
+i didn't authorise this	UNAUTHORIZED
+i don't recognise this transaction	UNAUTHORIZED,TRANSACTION
+not my transaction	UNAUTHORIZED,TRANSACTION
+someone used my card	CARD,UNAUTHORIZED
+fake call aaya	FRAUD_SIGNAL
+fake bank sms	FRAUD_SIGNAL
+phishing link	FRAUD_SIGNAL
+suspicious call	FRAUD_SIGNAL
+bank se call aaya	CALLER_CLAIMS_BANK
+bank se phone aaya	CALLER_CLAIMS_BANK
+bank ka banda bola	CALLER_CLAIMS_BANK
+bank wala bol raha	CALLER_CLAIMS_BANK
+main bank se bol raha hoon	CALLER_CLAIMS_BANK
+calling from the bank	CALLER_CLAIMS_BANK
+i am from the bank	CALLER_CLAIMS_BANK
+otp maang rahe	OTP,ASKED_BY_CALLER
+otp pooch raha	OTP,ASKED_BY_CALLER
+pin pooch raha	PIN,ASKED_BY_CALLER
+password maanga	ASKED_BY_CALLER
+otp share karne ko kaha	OTP,ASKED_BY_CALLER
+statement chahiye	STATEMENT
+statement bhejo	STATEMENT
+monthly statement	STATEMENT
+account ka record chahiye	STATEMENT,ACCOUNT
+complaint darj karo	COMPLAINT
+shikayat darj karni hai	COMPLAINT
+complaint register karo	COMPLAINT
+complaint number chahiye	COMPLAINT
+shikayat ka status	COMPLAINT,STATUS
+complaint ka update	COMPLAINT,STATUS
+ticket status	COMPLAINT,STATUS
+insaan se baat	TALK,HUMAN
+insaan se baat karni hai	TALK,HUMAN
+agent se baat karni hai	TALK,HUMAN
+customer care se baat	TALK,HUMAN
+live agent chahiye	HUMAN
+real person chahiye	HUMAN
+kisi insaan se baat karwao	TALK,HUMAN
+speak to a human	TALK,HUMAN
+talk to an agent	TALK,HUMAN
+transfer to a human	TALK,HUMAN
+balance batao	BALANCE
+balance check karo	BALANCE
+kitna balance hai	BALANCE
+available balance	BALANCE
+account mein kitna hai	BALANCE
+khate mein kitna paisa hai	BALANCE,MONEY
+bill pending hai	BILL,PENDING
+bill payment pending	BILL,PENDING,TRANSACTION
+bijli bill pending	BILL,PENDING
+gas bill pending	BILL,PENDING
+bill paid but pending	BILL,PENDING
+login nahi ho raha	LOGIN
+unable to login	LOGIN
+can't login	LOGIN
+app login nahi ho raha	LOGIN,APP
+password bhool gaya	LOGIN
+otp nahi aa raha	OTP,NOT_ARRIVING
+otp nahi aaya	OTP,NOT_ARRIVING
+verification code nahi aaya	OTP,NOT_ARRIVING
+login otp nahi aaya	LOGIN,OTP,NOT_ARRIVING
+otp receive nahi hua	OTP,NOT_ARRIVING
+extra charge kyun	FEE,WHY
+charges kyun kate	FEE,WHY
+fee kyun lagi	FEE,WHY
+why was i charged	FEE,WHY
+hidden charges	FEE
+extra fee	FEE
+service charge kyun	FEE,WHY
+fees kyun kati	FEE,WHY
+kyun charge kiya	FEE,WHY
