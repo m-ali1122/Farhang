@@ -1,121 +1,119 @@
-import { gsap } from "gsap";
-import { SplitText } from "gsap/SplitText";
-import { $, $$, onWidthChange } from "./util.js";
+// S0: eight real spellings drift around the question, then converge on
+// scroll into the one canonical word Farhang reads them as.
+import { $, $$, token, mastHeight } from "./util.js";
 
-const LETTERS = "aeiyps";
-
-// Hero: the real spellings of one word converge into its canonical form.
-export function initHero({ reduced, mastHeight, onProgress }) {
-  const hero = $("[data-hero]");
-  if (!hero) {
+export function initHero(gsap) {
+  const scene = $("[data-hero]");
+  if (!scene) {
     return;
   }
-  const title = $("[data-split]", hero);
+  const q = $("[data-hero-q]", scene);
+  const cap = $("[data-hero-cap]", scene);
+  const sps = $$("[data-sp]", scene);
+  const canon = $("[data-canon]", scene);
+  const meta = $("[data-canon-meta]", scene);
+  const claim = $("[data-claim]", scene);
+  const words = $$(".cw", claim);
+  const ctas = $("[data-hero-ctas]", scene);
+  const ink = token("--ink");
+  const ink2 = token("--ink-2");
+  const finalWord = canon.textContent.trim();
+  const letters = Array.from(new Set(sps.map((s) => s.textContent.trim()).join(""))).join("");
 
-  if (reduced) {
-    return;
-  }
-
-  hero.dataset.motion = "";
-  const pin = $(".hero-pin", hero);
-  const items = $$(".v", hero);
-  const inners = $$(".v-in", hero);
-  const wordsEls = $$(".v-w", hero);
-  const canon = $("[data-canon]", hero);
-  const canonWord = $(".canon-w", hero);
-  const capA = $("[data-cap-a]", hero);
-  const capB = $("[data-cap-b]", hero);
-  const target = canonWord.textContent.trim();
-
-  // Entrance: title words rise out of their line masks, spellings drop in.
-  const split = SplitText.create(title, { type: "lines,words", mask: "lines", linesClass: "ln-mask" });
-  const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
-  intro.from(split.words, { yPercent: 110, duration: 1.1, stagger: 0.045 }, 0.1);
-  intro.from(".hero-title-wrap .kicker, .hero-side > *", { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.08 }, 0.35);
-  intro.from(
-    inners,
-    {
-      autoAlpha: 0,
-      yPercent: 60,
-      rotation: () => gsap.utils.random(-8, 8),
-      duration: 0.9,
-      stagger: { each: 0.06, from: "random" },
-    },
-    0.05,
-  );
-  intro.from(capA, { autoAlpha: 0, duration: 0.6 }, 0.8);
-
-  // A slow drift and a little pointer parallax keep the scatter alive.
-  const drift = inners.map((el, i) =>
-    gsap.to(el, {
-      y: () => gsap.utils.random(-10, 10),
-      x: () => gsap.utils.random(-8, 8),
-      duration: gsap.utils.random(3.2, 5.2),
+  // Idle drift: slow, small, each word on its own period.
+  const drifts = sps.map((sp, i) => {
+    const el = $("[data-sp-drift]", sp);
+    const a = 8 + ((i * 37) % 9);
+    return gsap.to(el, {
+      x: (i % 2 ? -1 : 1) * a,
+      y: ((i * 53) % 2 ? 1 : -1) * (a * 0.8),
+      duration: 8 + ((i * 1.7) % 6),
       ease: "sine.inOut",
-      repeat: -1,
       yoyo: true,
-      delay: 1 + i * 0.1,
-    }),
-  );
-  const parallax = wordsEls.map((el, i) => ({
-    x: gsap.quickTo(el, "x", { duration: 0.9, ease: "power3.out" }),
-    y: gsap.quickTo(el, "y", { duration: 0.9, ease: "power3.out" }),
-    depth: Number(getComputedStyle(items[i]).getPropertyValue("--s")) || 1,
-  }));
-  pin.addEventListener("pointermove", (event) => {
-    const rect = pin.getBoundingClientRect();
-    const nx = (event.clientX - rect.left) / rect.width - 0.5;
-    const ny = (event.clientY - rect.top) / rect.height - 0.5;
-    for (const p of parallax) {
-      p.x(nx * 28 * p.depth);
-      p.y(ny * 18 * p.depth);
-    }
+      repeat: -1,
+      delay: -i * 1.3,
+    });
   });
 
-  let ctx = null;
-  function build() {
-    ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: hero,
-          start: `top top+=${mastHeight}`,
-          end: "+=95%",
-          pin,
-          scrub: 0.8,
-          anticipatePin: 1,
-          onUpdate(self) {
-            const active = self.progress > 0.02;
-            drift.forEach((t) => (active ? t.pause() : t.resume()));
-            if (onProgress) {
-              onProgress(self.progress);
-            }
-          },
-        },
-      });
-
-      // Each spelling travels to the centre, respells itself, and folds in.
-      const toCentre = (axis) => (i, el) => {
-        const a = el.getBoundingClientRect();
-        const b = canonWord.getBoundingClientRect();
-        return axis === "x" ? b.left + b.width / 2 - (a.left + a.width / 2) : b.top + b.height / 2 - (a.top + a.height / 2);
+  // Pointer parallax, by depth. Desktop pointers only.
+  let onMove = null;
+  if (window.matchMedia("(pointer: fine)").matches) {
+    const movers = sps.map((sp) => {
+      const el = $("[data-sp-par]", sp);
+      const d = Number(sp.dataset.depth) || 0.5;
+      return {
+        x: gsap.quickTo(el, "x", { duration: 1.2, ease: "power3.out" }),
+        y: gsap.quickTo(el, "y", { duration: 1.2, ease: "power3.out" }),
+        d,
       };
-      tl.to(capA, { autoAlpha: 0, duration: 0.2 }, 0);
-      tl.to(items, { x: toCentre("x"), y: toCentre("y"), duration: 0.8, ease: "power2.inOut", stagger: 0.03 }, 0.05);
-      items.forEach((el, i) => {
-        const word = wordsEls[i];
-        tl.to(word, { scrambleText: { text: target, chars: LETTERS, speed: 0.6 }, duration: 0.45 }, 0.3 + i * 0.03);
-      });
-      tl.to(items, { scale: 0.6, autoAlpha: 0, duration: 0.2, stagger: 0.015 }, 0.66);
-      tl.fromTo(canon, { autoAlpha: 0, scale: 1.18 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: "power3.out" }, 0.82);
-      tl.fromTo(capB, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.2 }, 1);
-      tl.to({}, { duration: 0.25 });
-    }, hero);
+    });
+    onMove = (e) => {
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      for (const m of movers) {
+        m.x(nx * 36 * m.d);
+        m.y(ny * 24 * m.d);
+      }
+    };
   }
 
-  build();
-  onWidthChange(() => {
-    ctx.revert();
-    build();
+  const setActive = (on) => {
+    drifts.forEach((d) => (on ? d.resume() : d.pause()));
+    if (onMove) {
+      if (on) {
+        window.addEventListener("pointermove", onMove, { passive: true });
+      } else {
+        window.removeEventListener("pointermove", onMove);
+      }
+    }
+  };
+
+  // Start state of the second half: hidden; the claim starts unlit.
+  canon.textContent = sps[sps.length - 1].textContent.trim();
+  gsap.set([canon, meta, claim, ctas], { autoAlpha: 0 });
+  gsap.set(words, { color: ink2 });
+
+  // Where each spelling lands: the centre of the canonical word.
+  const target = (sp) => ({
+    x: canon.offsetLeft + canon.offsetWidth / 2 - sp.offsetLeft,
+    y: canon.offsetTop + canon.offsetHeight / 2 - sp.offsetTop,
   });
+  const growTo = (sp) => {
+    const from = parseFloat(getComputedStyle(sp).fontSize) || 32;
+    const to = parseFloat(getComputedStyle(canon).fontSize) || 120;
+    return Math.max(1, (to / from) * 0.42);
+  };
+
+  const tl = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: {
+      trigger: scene,
+      start: () => `top ${mastHeight()}px`,
+      end: () => "+=" + Math.round(window.innerHeight * 1.6),
+      pin: true,
+      scrub: 0.8,
+      invalidateOnRefresh: true,
+      onToggle: (self) => setActive(self.isActive || self.progress === 0),
+    },
+  });
+
+  tl.to(q, { yPercent: -30, autoAlpha: 0, duration: 1.6, ease: "power1.in" }, 0)
+    .to(cap, { autoAlpha: 0, duration: 0.8 }, 0);
+
+  sps.forEach((sp, i) => {
+    const at = 0.3 + i * 0.07;
+    tl.to(sp, { x: () => target(sp).x, y: () => target(sp).y, scale: () => growTo(sp), duration: 2.4, ease: "power2.inOut" }, at)
+      .to(sp, { autoAlpha: 0, duration: 0.45, ease: "power1.in" }, at + 2.05);
+  });
+
+  tl.fromTo(canon, { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.7, ease: "power2.out", immediateRender: false }, 2.6)
+    .to(canon, { scrambleText: { text: finalWord, chars: letters, speed: 0.6, revealDelay: 0.25 }, duration: 1.2 }, 2.6)
+    .fromTo(meta, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, immediateRender: false }, 3.6)
+    .fromTo(claim, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, immediateRender: false }, 4.2)
+    .to(words, { color: ink, duration: 0.3, stagger: 0.17 }, 4.8)
+    .fromTo(ctas, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.7, immediateRender: false }, 8.3)
+    .to({}, { duration: 0.9 }, 9);
+
+  setActive(true);
+  return tl;
 }

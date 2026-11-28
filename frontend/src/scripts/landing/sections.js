@@ -1,209 +1,174 @@
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { $, $$, relRect, hCurve, vCurve, svgPath, onWidthChange, formatLike, parseFigure } from "./util.js";
+// S2–S5 and page-wide behaviour: heading reveals, simple reveals, the
+// router fan, the shared-concept lines between packs, timing bars, nav.
+import { $, $$, offsetIn, drop, path, debounce, mastHeight } from "./util.js";
 
-// Section headings: lines rise out of masks, then the rest follows.
-export function initReveals(reduced) {
-  if (reduced) {
+// Nav link follows the section in view.
+export function initNav(ScrollTrigger) {
+  const nav = $("[data-section-nav]");
+  if (!nav) {
     return;
   }
-  for (const head of $$(".sec-head")) {
-    const h2 = $(".h2", head);
-    const rest = $$(".kicker, .lede", head);
-    const split = SplitText.create(h2, { type: "lines", mask: "lines", linesClass: "ln-mask" });
-    const tl = gsap.timeline({ scrollTrigger: { trigger: head, start: "top 82%", once: true } });
-    tl.from(split.lines, { yPercent: 110, duration: 1, stagger: 0.08, ease: "expo.out" });
-    tl.from(rest, { autoAlpha: 0, y: 18, duration: 0.8, stagger: 0.08, ease: "power3.out" }, 0.1);
-  }
-}
-
-// Three ways out: one router, three branches drawn as you arrive.
-export function initRoutes(reduced) {
-  const sec = $("[data-routes-sec]");
-  if (!sec || reduced) {
-    return;
-  }
-  const tree = $$("[data-tree]", sec);
-  const stems = $$(".route-stem path", sec);
-  const cards = $$(".route-card", sec);
-  const node = $(".router-node", sec);
-  const svg = $(".route-tree", sec);
-  function layoutTree() {
-    const box = svg.getBoundingClientRect();
-    if (!box.width) {
+  const links = $$("a[href^='#']", nav);
+  const set = (id) => {
+    links.forEach((a) => (a.getAttribute("href") === "#" + id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+  };
+  links.forEach((a) => {
+    const sec = document.getElementById(a.getAttribute("href").slice(1));
+    if (!sec) {
       return;
     }
-    svg.setAttribute("viewBox", `0 0 ${box.width.toFixed(1)} ${box.height.toFixed(1)}`);
-    tree.forEach((path) => {
-      const card = cards.find((c) => c.dataset.route === path.dataset.tree);
-      const r = card.getBoundingClientRect();
-      path.setAttribute("d", vCurve(box.width / 2, 0, r.left + r.width / 2 - box.left, box.height));
-    });
-  }
-  layoutTree();
-  onWidthChange(layoutTree);
-  sec.dataset.motion = "";
-  gsap.set([...tree, ...stems], { strokeDashoffset: 1 });
-  const tl = gsap.timeline({
-    defaults: { ease: "none" },
-    scrollTrigger: { trigger: node, start: "top 80%", end: () => `+=${Math.min(560, window.innerHeight * 0.6)}`, scrub: 0.8 },
-  });
-  tl.from(node, { autoAlpha: 0, scale: 0.9, duration: 0.25 }, 0);
-  tl.to(tree, { strokeDashoffset: 0, duration: 0.6, stagger: 0.08 }, 0.2);
-  tl.to(stems, { strokeDashoffset: 0, duration: 0.3 }, 0.2);
-  cards.forEach((card, i) => {
-    gsap.from(card, {
-      autoAlpha: 0,
-      y: 40,
-      duration: 0.9,
-      delay: i * 0.08,
-      ease: "expo.out",
-      scrollTrigger: { trigger: card, start: "top 88%", once: true },
+    ScrollTrigger.create({
+      trigger: sec,
+      start: () => `top ${mastHeight() + window.innerHeight * 0.35}px`,
+      end: () => `bottom ${mastHeight() + window.innerHeight * 0.35}px`,
+      onToggle: (self) => self.isActive && set(sec.id),
     });
   });
 }
 
-// Language as data: shared concepts are tied across the two packs.
-export function initPacks(reduced) {
-  const sec = $("[data-packs]");
-  if (!sec) {
-    return;
-  }
-  const bridge = $("[data-bridge]", sec);
-  const svg = $("[data-bridge-lines]", sec);
-  const intent = $("[data-bridge-intent]", sec);
-  const ur = $('[data-col="ur"]', sec);
-  const hi = $('[data-col="hi"]', sec);
-  let paths = [];
-  let tl = null;
-
-  function layout() {
-    svg.replaceChildren();
-    const box = relRect(bridge, bridge);
-    svg.setAttribute("viewBox", `0 0 ${box.width.toFixed(1)} ${box.height.toFixed(1)}`);
-    paths = [];
-    for (const left of $$('.bc[data-shared="true"]', ur)) {
-      const right = $(`.bc[data-c="${left.dataset.c}"]`, hi);
-      if (!right) {
-        continue;
-      }
-      const a = relRect(left, bridge);
-      const b = relRect(right, bridge);
-      paths.push(svgPath(svg, { d: hCurve(a.right, a.cy, b.left, b.cy) }));
-    }
-    const target = relRect(intent, bridge);
-    for (const col of [ur, hi]) {
-      const list = relRect($(".bridge-concepts", col), bridge);
-      const x = col === ur ? list.right - 24 : list.left + 24;
-      const tx = target.cx + (col === ur ? -target.width / 4 : target.width / 4);
-      paths.push(svgPath(svg, { d: vCurve(x, list.bottom + 8, tx, target.top) }));
-    }
-    if (reduced) {
-      return;
-    }
-    if (tl) {
-      tl.scrollTrigger.kill();
-      tl.kill();
-    }
-    gsap.set(paths, { strokeDashoffset: 1 });
-    tl = gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: { trigger: bridge, start: "top 70%", end: "bottom 75%", scrub: 0.8 },
-    });
-    tl.to(paths, { strokeDashoffset: 0, duration: 0.5, stagger: 0.12 }, 0);
-    tl.fromTo(intent, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 0.5);
-  }
-
-  layout();
-  onWidthChange(layout);
-  if (!reduced) {
-    gsap.from($$(".bc", sec), {
-      autoAlpha: 0,
-      x: (i, el) => (el.closest('[data-col="ur"]') ? 24 : -24),
-      duration: 0.7,
-      stagger: 0.05,
-      ease: "power3.out",
-      scrollTrigger: { trigger: bridge, start: "top 75%", once: true },
-    });
-    countUp($$(".pack-n [data-count]", sec), $(".pack-figs", sec));
-  }
-}
-
-// Counts figures up from zero once, keeping their printed format.
-function countUp(els, trigger) {
-  if (!els.length) {
-    return;
-  }
-  const finals = els.map((el) => el.textContent);
-  ScrollTrigger.create({
-    trigger,
-    start: "top 85%",
-    once: true,
-    onEnter() {
-      els.forEach((el, i) => {
-        const end = parseFigure(finals[i]);
-        if (!Number.isFinite(end)) {
-          return;
-        }
-        const o = { v: 0 };
-        gsap.to(o, {
-          v: end,
-          duration: 1.4,
+export function initReveals(gsap, ScrollTrigger, SplitText) {
+  $$("[data-split]").forEach((el) => {
+    SplitText.create(el, {
+      type: "lines",
+      mask: "lines",
+      autoSplit: true,
+      linesClass: "ln",
+      onSplit: (self) =>
+        gsap.from(self.lines, {
+          yPercent: 110,
+          duration: 0.9,
           ease: "expo.out",
-          onUpdate: () => (el.textContent = formatLike(finals[i], o.v)),
-          onComplete: () => (el.textContent = finals[i]),
-        });
-      });
-    },
+          stagger: 0.08,
+          scrollTrigger: { trigger: el, start: "top 86%", once: true },
+        }),
+    });
+  });
+  ScrollTrigger.batch("[data-reveal]", {
+    start: "top 90%",
+    once: true,
+    onEnter: (els) => els.forEach((el, i) => setTimeout(() => el.classList.add("is-in"), i * 90)),
   });
 }
 
-// Measured: one request's stage timings grow to scale.
-export function initMeasured(reduced) {
-  const sec = $("[data-measured]");
-  if (!sec || reduced) {
-    return;
+// Router fan: three branches from one node to the three columns.
+function fanGeometry() {
+  const fan = $("[data-fan]");
+  const svg = $("[data-fan-svg]");
+  if (!fan || !svg) {
+    return null;
   }
-  const bars = $$(".t-bar i", sec);
-  gsap.from(bars, {
-    scaleX: 0,
-    duration: 1.2,
-    stagger: 0.06,
-    ease: "expo.out",
-    scrollTrigger: { trigger: $(".timing ul", sec), start: "top 85%", once: true },
-  });
-  countUp([$(".timing-total b", sec)], $(".timing", sec));
-  gsap.from($(".bench-empty", sec), {
-    autoAlpha: 0,
-    y: 24,
-    duration: 0.9,
-    ease: "expo.out",
-    scrollTrigger: { trigger: $(".bench-empty", sec), start: "top 88%", once: true },
+  const cols = $$("[data-route-col]");
+  const paths = cols.map((c) => path(svg, c.classList.contains("is-urgent") ? "is-urgent" : ""));
+  const measure = () => {
+    const root = fan.closest("section");
+    const f = offsetIn(fan, root);
+    const node = $(".fan-node", fan);
+    const w = fan.offsetWidth;
+    const h = fan.offsetHeight;
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    cols.forEach((c, i) => {
+      const o = offsetIn(c, root);
+      const x = o.x - f.x + o.w / 2;
+      paths[i].setAttribute("d", drop(w / 2, node.offsetHeight, x, h));
+    });
+  };
+  measure();
+  return { paths, measure };
+}
+
+// Shared concepts in both packs drop to the one intent they share.
+function packGeometry() {
+  const pk = $("[data-pk]");
+  const svg = $("[data-pk-svg]");
+  if (!pk || !svg) {
+    return null;
+  }
+  const chips = $$(".pk-chip.is-shared", pk);
+  const node = $("[data-pk-node] .node", pk);
+  const paths = chips.map(() => path(svg));
+  const measure = () => {
+    svg.setAttribute("viewBox", `0 0 ${pk.offsetWidth} ${pk.offsetHeight}`);
+    const n = offsetIn(node, pk);
+    chips.forEach((c, i) => {
+      const o = offsetIn(c, pk);
+      paths[i].setAttribute("d", drop(o.x + o.w / 2, o.y + o.h, n.x + n.w / 2, n.y));
+    });
+  };
+  measure();
+  return { paths, measure };
+}
+
+export function initSections(gsap, ScrollTrigger) {
+  const fan = fanGeometry();
+  const pk = packGeometry();
+  let fanDone = false;
+  let pkDone = false;
+
+  if (fan) {
+    gsap.set(fan.paths, { drawSVG: "0%" });
+    const node = $(".fan-node");
+    gsap.set(node, { autoAlpha: 0, scale: 0.9 });
+    ScrollTrigger.create({
+      trigger: "[data-fan]",
+      start: "top 80%",
+      once: true,
+      onEnter: () => {
+        gsap.to(node, { autoAlpha: 1, scale: 1, duration: 0.6, ease: "expo.out" });
+        gsap.to(fan.paths, { drawSVG: "100%", duration: 0.9, ease: "expo.out", stagger: 0.12, delay: 0.2, onComplete: () => (fanDone = true) });
+      },
+    });
+  }
+  if (pk) {
+    gsap.set(pk.paths, { drawSVG: "0%" });
+    const node = $("[data-pk-node]");
+    gsap.set(node, { autoAlpha: 0, y: 16 });
+    ScrollTrigger.create({
+      trigger: node,
+      start: "top 85%",
+      once: true,
+      onEnter: () => {
+        gsap.to(pk.paths, { drawSVG: "100%", duration: 0.9, ease: "expo.out", stagger: 0.08, onComplete: () => (pkDone = true) });
+        gsap.to(node, { autoAlpha: 1, y: 0, duration: 0.8, ease: "expo.out", delay: 0.45 });
+      },
+    });
+  }
+
+  const bars = $$("[data-bar]");
+  if (bars.length) {
+    gsap.from(bars, {
+      scaleX: 0,
+      duration: 0.9,
+      ease: "expo.out",
+      stagger: 0.06,
+      scrollTrigger: { trigger: "[data-timed]", start: "top 75%", once: true },
+    });
+  }
+
+  ScrollTrigger.addEventListener("refreshInit", () => {
+    if (fan) {
+      fan.measure();
+      if (fanDone) {
+        gsap.set(fan.paths, { drawSVG: "100%" });
+      }
+    }
+    if (pk) {
+      pk.measure();
+      if (pkDone) {
+        gsap.set(pk.paths, { drawSVG: "100%" });
+      }
+    }
   });
 }
 
-// Run it yourself: cards rise, figures count.
-export function initRun(reduced) {
-  const sec = $("[data-run]");
-  if (!sec || reduced) {
-    return;
-  }
-  gsap.from($$(".run-card", sec), {
-    autoAlpha: 0,
-    y: 36,
-    duration: 0.9,
-    stagger: 0.07,
-    ease: "expo.out",
-    scrollTrigger: { trigger: $(".run-cards", sec), start: "top 85%", once: true },
-  });
-  countUp($$(".fig-n", sec), $(".figs", sec));
-  gsap.from($$(".steps li", sec), {
-    autoAlpha: 0,
-    y: 20,
-    duration: 0.8,
-    stagger: 0.08,
-    ease: "power3.out",
-    scrollTrigger: { trigger: $(".steps", sec), start: "top 88%", once: true },
-  });
+// Reduced motion: lines drawn, kept in step with resizes.
+export function staticSections() {
+  const fan = fanGeometry();
+  const pk = packGeometry();
+  window.addEventListener(
+    "resize",
+    debounce(() => {
+      fan && fan.measure();
+      pk && pk.measure();
+    }),
+  );
 }

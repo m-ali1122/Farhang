@@ -1,74 +1,45 @@
+// Landing page controller. html.lm is set inline when motion is allowed;
+// without it (reduced motion, or the script failing) every scene is static.
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
-import { fontsSettled, syncMast, $ } from "./landing/util.js";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
+import { syncMast, fontsSettled, debounce } from "./landing/util.js";
 import { initHero } from "./landing/hero.js";
-import { initCrossing } from "./landing/crossing.js";
-import { initReveals, initRoutes, initPacks, initMeasured, initRun } from "./landing/sections.js";
+import { initCrossing, staticCrossing } from "./landing/crossing.js";
+import { initNav, initReveals, initSections, staticSections } from "./landing/sections.js";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
+gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, DrawSVGPlugin);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
-// Three.js loads in its own chunk, only when the hero canvas is near the viewport.
-function lazyField(heroState) {
-  const canvas = $("[data-field]");
-  if (!canvas) {
+export function initLanding() {
+  const root = document.documentElement;
+  window.__lmReady = true;
+  syncMast();
+  window.addEventListener("resize", debounce(syncMast, 100));
+
+  const motion = root.classList.contains("lm") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!motion) {
+    initNav(ScrollTrigger);
+    root.classList.remove("lm");
+    document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-in"));
+    fontsSettled().then(() => {
+      staticCrossing();
+      staticSections();
+      ScrollTrigger.refresh();
+    });
     return;
   }
-  const host = canvas.parentElement;
-  const io = new IntersectionObserver(
-    (entries) => {
-      if (!entries[0].isIntersecting) {
-        return;
-      }
-      io.disconnect();
-      const start = () =>
-        import("./gl/field.js")
-          .then(({ createField }) => {
-            const field = createField(canvas, host);
-            heroState.field = field;
-            const canon = $(".canon-w");
-            if (canon) {
-              const r = canon.getBoundingClientRect();
-              field.setFocus(r.left + r.width / 2, r.top + r.height / 2);
-            }
-            field.setConverge(heroState.progress);
-            gsap.fromTo(canvas, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.6, ease: "power2.out" });
-          })
-          .catch(() => canvas.remove());
-      if ("requestIdleCallback" in window) {
-        requestIdleCallback(start, { timeout: 900 });
-      } else {
-        setTimeout(start, 200);
-      }
-    },
-    { rootMargin: "300px 0px" },
-  );
-  io.observe(canvas);
-}
 
-export async function initLanding() {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  await fontsSettled();
-  const mastHeight = syncMast();
-  const heroState = { field: null, progress: 0 };
-  initHero({
-    reduced,
-    mastHeight,
-    onProgress(p) {
-      heroState.progress = p;
-      if (heroState.field) {
-        heroState.field.setConverge(p);
-      }
-    },
+  fontsSettled().then(() => {
+    syncMast();
+    initHero(gsap);
+    initCrossing(gsap, ScrollTrigger);
+    initSections(gsap, ScrollTrigger);
+    initReveals(gsap, ScrollTrigger, SplitText);
+    // Created after the pinned scenes so their positions include pin spacing.
+    initNav(ScrollTrigger);
+    ScrollTrigger.refresh();
   });
-  initCrossing({ reduced, mastHeight });
-  initReveals(reduced);
-  initRoutes(reduced);
-  initPacks(reduced);
-  initMeasured(reduced);
-  initRun(reduced);
-  lazyField(heroState);
-  ScrollTrigger.refresh();
 }

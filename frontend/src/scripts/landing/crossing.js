@@ -1,407 +1,285 @@
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { $, $$, relRect, vCurve, svgPath, onWidthChange } from "./util.js";
+// S1: one real message crosses the eight stages. Pinned, scrubbed, snapped.
+// Markup and CSS hold the final state; this file sets the start state and
+// builds one reversible timeline (stage k transitions during [k, k + 0.5]).
+import { $, $$, token, offsetIn, drop, path, mastHeight, debounce } from "./util.js";
 
-// Timeline units: each stage is a 1-unit transformation followed by a hold.
-const LEAD = 0.3;
-const STEP = 1.5;
-const MOVE = 1;
-const TAIL = 0.7;
-const startOf = (k) => LEAD + k * STEP;
-const labelOf = (k) => startOf(k) + MOVE;
+const N = 8;
 
-const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+// Geometry: intent and route connectors, measured on setup and refresh.
+export function createGeometry(scene) {
+  const track = $("[data-track]", scene);
+  const svg = $("[data-slip-svg]", scene);
+  const slip = $("[data-slip]", scene);
+  const msg = $("[data-msg]", scene);
+  const rz = $("[data-rz]", scene);
+  const conceptNodes = $$("[data-concept]", scene);
+  const intentNode = $("[data-node-intent]", scene);
+  const routeNodes = $$("[data-route]", scene);
 
-function hexToRgba(hex, alpha) {
-  const h = hex.replace("#", "");
-  const r = parseInt(h.slice(0, 2), 16);
-  const g = parseInt(h.slice(2, 4), 16);
-  const b = parseInt(h.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  const g = { iLinks: [], rLinks: [], shifts: new Array(N).fill(0), lift: 0 };
+  svg.replaceChildren();
+  for (const node of conceptNodes) {
+    if (node.classList.contains("is-signal")) {
+      g.iLinks.push({ node, p: path(svg, "il", true) });
+    }
+  }
+  for (const r of routeNodes) {
+    g.rLinks.push({ node: r, p: path(svg, r.classList.contains("is-on") ? "rl" : "rl is-quiet", true) });
+  }
+
+  g.measure = () => {
+    const tw = track.offsetWidth;
+    const th = track.offsetHeight;
+    svg.setAttribute("width", tw);
+    svg.setAttribute("height", th);
+    svg.setAttribute("viewBox", `0 0 ${tw} ${th}`);
+
+    const it = offsetIn(intentNode, track);
+    for (const l of g.iLinks) {
+      const n = offsetIn(l.node, track);
+      l.p.setAttribute("d", drop(n.x + n.w / 2, n.y + n.h, it.x + it.w / 2, it.y));
+    }
+    // Branches leave below the whole intent row (meter and badge may wrap under the node).
+    const row = offsetIn(intentNode.parentElement, track);
+    for (const l of g.rLinks) {
+      const n = offsetIn(l.node, track);
+      l.p.setAttribute("d", drop(it.x + it.w / 2, row.y + row.h, n.x + n.w / 2, n.y));
+    }
+
+    // How far the track must slide up so each stage's focus is in view.
+    const cs = getComputedStyle(slip);
+    const inner = slip.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const bottomOf = (el) => {
+      const o = offsetIn(el, track);
+      return o.y + o.h;
+    };
+    const focus = [msg, msg, msg, msg, msg, $("[data-rz-concepts]", rz), $("[data-rz-intent]", rz), rz];
+    // Before the results exist, the message rests in the middle of the slip.
+    const m = offsetIn(msg, track);
+    g.lift = Math.max(0, Math.round((inner - m.h) / 2 - m.y - 8));
+    let prev = 0;
+    g.shifts = focus.map((el) => {
+      const over = bottomOf(el) - inner;
+      prev = Math.max(prev, over > 2 ? Math.ceil(over) + 4 : 0);
+      return prev;
+    });
+  };
+  return g;
 }
 
-// The crossing: one recorded message, physically transformed stage by stage.
-export function initCrossing({ reduced, mastHeight }) {
-  const section = $("[data-crossing]");
-  if (!section) {
+export function initCrossing(gsap, ScrollTrigger) {
+  const scene = $("[data-cx]");
+  if (!scene) {
     return;
   }
-  const railItems = $$("[data-rail] li", section);
-  const steps = $$(".x-step", section);
+  const stages = JSON.parse($("[data-cx-stages]").textContent);
+  const msg = $("[data-msg]", scene);
+  const track = $("[data-track]", scene);
+  const ws = $$(".w", msg);
+  const wsBy = (pred) => ws.filter(pred);
+  const parts = (list) => list.flatMap((w) => [$(".w-box", w), $(".w-lab", w)]);
+  const g = createGeometry(scene);
+  g.measure();
 
-  if (reduced) {
-    for (const button of $$("[data-goto]", section)) {
-      button.addEventListener("click", () => {
-        steps[Number(button.dataset.goto)].scrollIntoView({ block: "start" });
-      });
+  const ink = token("--ink");
+  const ink2 = token("--ink-2");
+  const onNight = token("--on-night");
+  const paper2 = token("--paper-2");
+  const line = token("--line");
+
+  const ur = wsBy((w) => w.dataset.lid === "UR");
+  const oth = wsBy((w) => w.dataset.lid === "OTH" && !w.classList.contains("w-pii"));
+  const pii = wsBy((w) => w.classList.contains("w-pii"));
+  const changed = wsBy((w) => w.classList.contains("w-ch"));
+  const unknown = wsBy((w) => w.classList.contains("w-unk"));
+  const ents = wsBy((w) => w.classList.contains("w-ent"));
+  const conceptIdx = new Set($$("[data-concept]", scene).flatMap((n) => n.dataset.tokens.split(",").map(Number)));
+  const inConcept = wsBy((w) => conceptIdx.has(Number(w.dataset.w)));
+  const not = (set) => ws.filter((w) => !set.includes(w));
+
+  const conceptNodes = $$("[data-concept]", scene);
+  const quietConcepts = conceptNodes.filter((n) => !n.classList.contains("is-signal"));
+  const intentRow = $("[data-rz-intent]", scene);
+  const meterBar = $("[data-meter]", scene);
+  const conf = Number((meterBar.style.transform.match(/scaleX\(([\d.]+)\)/) || [])[1] || 1);
+  const routeNodes = $$("[data-route]", scene);
+  const routeOn = routeNodes.find((n) => n.classList.contains("is-on"));
+  const action = $("[data-rz-action]", scene);
+  const rawEls = changed.map((w) => $(".w-raw", w));
+
+  // ---- start state ----
+  rawEls.forEach((el) => (el.textContent = el.dataset.raw));
+  gsap.set($$(".w-frame, .w-dash, .w-fill", msg), { opacity: 0 });
+  gsap.set($$(".w-box", msg), { color: ink });
+  gsap.set($$(".w-lid, .w-entl", msg), { opacity: 0 });
+  gsap.set($$(".w-dot", msg), { scaleX: 0 });
+  gsap.set($$(".w-dots", msg), { opacity: 1 });
+  gsap.set($$(".w-chip", msg), { opacity: 0, scale: 0.6 });
+  gsap.set([...conceptNodes, ...Array.from(intentRow.children), ...routeNodes, action], { autoAlpha: 0, y: 8 });
+  gsap.set(quietConcepts, { borderColor: ink, color: ink });
+  gsap.set(meterBar, { scaleX: 0 });
+  gsap.set(routeOn, { backgroundColor: paper2, color: ink2, borderColor: line });
+  const allPaths = [...g.iLinks.map((l) => l.p), ...g.rLinks.map((l) => l.p)];
+  gsap.set($$(".w-ul", msg), { scaleX: 0 });
+  gsap.set(allPaths, { attr: { "stroke-dasharray": "1 1", "stroke-dashoffset": 1 } });
+  const draw = (els, at, dur = 0.4, stagger = 0.04) => tl.to(els, { attr: { "stroke-dashoffset": 0 }, duration: dur, stagger, ease: "power1.inOut" }, at);
+  const show = (els, at, dur = 0.35, stagger = 0.04) => tl.to(els, { autoAlpha: 1, y: 0, duration: dur, stagger, ease: "power2.out" }, at);
+  // Spotlight: the tokens a stage works on stay at full ink, the rest step back.
+  const focus = (list, at) => {
+    tl.to(parts(list), { opacity: 1, duration: 0.3 }, at);
+    const rest = not(list);
+    if (rest.length) {
+      tl.to(parts(rest), { opacity: 0.28, duration: 0.3 }, at);
     }
-    return;
-  }
-
-  section.dataset.motion = "";
-  const pin = $("[data-x-pin]", section);
-  const stage = $("[data-x-stage]", section);
-  const msg = $("[data-msg]", section);
-  const tokens = $$(".xt", msg);
-  const wires = $("[data-wires]", section);
-  const nodes = $$(".xc", section);
-  const intent = $("[data-intent]", section);
-  const confFill = $("[data-conf]", section);
-  const confNum = $("[data-conf-n]", section);
-  const routeLines = $$("[data-route-line]", section);
-  const pills = $$(".xr", section);
-  const action = $("[data-action]", section);
-  const railFill = $("[data-rail-fill]", section);
-  const rows = $$(".lr", section);
-  const big = $("[data-big]", section);
-  const unit = $("[data-unit]", section);
-  const ledgerRows = rows.filter((r) => !r.classList.contains("lr-total"));
-  const last = steps.length - 1;
-  const total = labelOf(last) + TAIL;
-
-  const colors = {
-    ink: css("--ink"),
-    paper: css("--paper"),
-    onInk: css("--on-ink"),
-    soft: css("--ink-soft"),
-    rule: css("--rule"),
   };
+  const shift = (k, at) => tl.to(track, { y: () => -g.shifts[k], duration: 0.5, ease: "power2.inOut" }, at);
 
-  let current = -1;
-  let counterTween = null;
-  let wirePaths = [];
-  let trigger = null;
-  let ctx = null;
+  const tl = gsap.timeline({ defaults: { ease: "none" }, paused: true });
 
-  // Places each concept node under its phrase, without overlaps.
-  function layoutNodes() {
-    const list = nodes[0] && nodes[0].parentElement;
-    if (!list) {
-      return;
-    }
-    const width = list.getBoundingClientRect().width;
-    const gap = 10;
-    const items = nodes.map((node) => {
-      const ids = node.dataset.tokens.split(",");
-      const rects = ids.map((i) => $(`.xt[data-i="${i}"] .xt-box`, msg)).filter(Boolean).map((b) => relRect(b, list));
-      const lastTop = rects[rects.length - 1].top;
-      const row = rects.filter((r) => Math.abs(r.top - lastTop) < 4);
-      const cx = (Math.min(...row.map((r) => r.left)) + Math.max(...row.map((r) => r.right))) / 2;
-      return { node, w: node.offsetWidth, cx };
-    });
-    items.sort((a, b) => a.cx - b.cx);
-    const needed = items.reduce((sum, it) => sum + it.w + gap, 0);
-    const rows = needed > width ? [items.filter((_, i) => i % 2 === 0), items.filter((_, i) => i % 2 === 1)] : [items];
-    const rowH = Math.max(...items.map((it) => it.node.offsetHeight)) + 10;
-    rows.forEach((row, r) => {
-      let edge = 0;
-      for (const it of row) {
-        it.left = Math.max(edge, Math.min(width - it.w, it.cx - it.w / 2));
-        edge = it.left + it.w + gap;
-      }
-      edge = width;
-      for (let i = row.length - 1; i >= 0; i--) {
-        const it = row[i];
-        it.left = Math.min(it.left, edge - it.w);
-        edge = it.left - gap;
-      }
-      for (const it of row) {
-        it.node.style.left = `${Math.max(0, it.left).toFixed(1)}px`;
-        it.node.style.top = `${r * rowH}px`;
-      }
-    });
-  }
+  // 01 Ingest: the sentence separates into token boxes.
+  tl.to($$(".w:not(.w-pii) .w-frame", msg), { opacity: 1, duration: 0.4, stagger: 0.012 }, 0.05);
 
-  function layoutWires() {
-    layoutNodes();
-    const host = relRect(stage, stage);
-    wires.setAttribute("viewBox", `0 0 ${host.width.toFixed(1)} ${host.height.toFixed(1)}`);
-    nodes.forEach((node, n) => {
-      const ids = node.dataset.tokens.split(",");
-      const boxes = ids.map((i) => $(`.xt[data-i="${i}"] .xt-box`, msg)).filter(Boolean);
-      if (!boxes.length) {
-        return;
-      }
-      const rects = boxes.map((b) => relRect(b, stage));
-      const lastRow = rects.filter((r) => Math.abs(r.top - rects[rects.length - 1].top) < 4);
-      const sx = (Math.min(...lastRow.map((r) => r.left)) + Math.max(...lastRow.map((r) => r.right))) / 2;
-      const sy = Math.max(...rects.map((r) => r.bottom)) + 9;
-      const nr = relRect(node, stage);
-      const dy = Number(gsap.getProperty(node, "y")) || 0;
-      const dx = Number(gsap.getProperty(node, "x")) || 0;
-      wirePaths[n].setAttribute("d", vCurve(sx, sy, nr.cx - dx, nr.top - dy));
-    });
-  }
+  // 02 Privacy: everything else steps back, the CNIC dots collapse into a mask.
+  focus(pii, 1);
+  tl.to($$(".w-dots", msg), { opacity: 0, scaleX: 0.35, transformOrigin: "0% 50%", duration: 0.35, ease: "power2.in" }, 1.05)
+    .to($$(".w-chip", msg), { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 1.25);
 
-  // Draws the three ways out from the intent to each route pill, in real pixels.
-  function layoutRoutes() {
-    const svg = routeLines[0] && routeLines[0].ownerSVGElement;
-    if (!svg) {
-      return;
-    }
-    const box = svg.getBoundingClientRect();
-    svg.setAttribute("viewBox", `0 0 ${box.width.toFixed(1)} ${box.height.toFixed(1)}`);
-    routeLines.forEach((path) => {
-      const pill = pills.find((p) => p.dataset.route === path.dataset.routeLine);
-      const r = pill.getBoundingClientRect();
-      const x = r.left + r.width / 2 - box.left;
-      path.setAttribute("d", vCurve(box.width / 2, 0, x, box.height));
-    });
-  }
+  // 03 Language: shapes and labels.
+  focus(ws, 2);
+  tl.to(ur.map((w) => $(".w-fill", w)), { opacity: 1, duration: 0.35, stagger: 0.015 }, 2.05)
+    .to(ur.map((w) => $(".w-box", w)), { color: onNight, duration: 0.35, stagger: 0.015 }, 2.05)
+    .to(oth.map((w) => $(".w-frame", w)), { opacity: 0, duration: 0.3 }, 2.05)
+    .to(oth.map((w) => $(".w-dash", w)), { opacity: 1, duration: 0.3 }, 2.05)
+    .to(oth.map((w) => $(".w-box", w)), { color: ink2, duration: 0.3 }, 2.05)
+    .to($$(".w-lid", msg), { opacity: 1, duration: 0.3, stagger: 0.012 }, 2.15);
 
-  function setStage(k) {
-    if (k === current) {
-      return;
-    }
-    const prev = current;
-    current = k;
-    steps.forEach((s, i) => s.classList.toggle("is-on", i === k));
-    railItems.forEach((li, i) => {
-      li.classList.toggle("is-active", i === k);
-      li.classList.toggle("is-done", i < k);
-      const button = li.querySelector("button");
-      if (i === k) {
-        button.setAttribute("aria-current", "step");
-      } else {
-        button.removeAttribute("aria-current");
-      }
-    });
-    if (prev >= 0) {
-      const step = steps[k];
-      gsap.fromTo(
-        step.children,
-        { autoAlpha: 0, y: k > prev ? 18 : -18 },
-        { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.06, ease: "power3.out", overwrite: true },
-      );
-    }
-    const row = ledgerRows[k];
-    big.textContent = row.dataset.big;
-    unit.textContent = row.dataset.unit;
-    if (prev >= 0) {
-      gsap.fromTo([big, unit], { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.05, ease: "power3.out", overwrite: true });
-      const n = Number(row.dataset.big);
-      if (counterTween) {
-        counterTween.kill();
-        counterTween = null;
-      }
-      if (Number.isFinite(n) && n > 1 && Number.isInteger(n)) {
-        const counter = { v: 0 };
-        counterTween = gsap.to(counter, {
-          v: n,
-          duration: 0.6,
-          ease: "power2.out",
-          onUpdate: () => (big.textContent = String(Math.round(counter.v))),
-        });
-      }
-    }
-  }
-
-  function markRows(time) {
-    rows.forEach((row) => {
-      const i = Number(row.dataset.i);
-      row.classList.toggle("is-done", time >= labelOf(i) - 0.35);
-      row.classList.toggle("is-current", i === current && !row.classList.contains("lr-total"));
-    });
-  }
-
-  function build() {
-    current = -1;
-    wires.replaceChildren();
-    wirePaths = nodes.map(() => svgPath(wires));
-    const compact = window.matchMedia("(max-width: 860px)").matches;
-
-    ctx = gsap.context(() => {
-      const boxes = tokens.map((t) => $(".xt-box", t));
-      const lids = tokens.map((t) => $(".xt-lid", t));
-      const at = (n) => $$(`.xs[data-at="${n}"]`, msg);
-      const changed = tokens.filter((t) => t.hasAttribute("data-changed"));
-      const unknownWords = $$(".xt[data-unknown] .xt-w", msg);
-      const maskTok = $(".xt[data-mask]", msg);
-      const raw = maskTok ? $(".xt-raw", maskTok) : null;
-      const chip = maskTok ? $(".xt-chip", maskTok) : null;
-
-      // Start: the message exactly as typed, as one plain sentence.
-      for (const t of changed) {
-        $(".xt-w", t).textContent = t.dataset.raw;
-      }
-      gsap.set(msg, { "--gap": "0.26em", "--px": "0em", "--tm": "-0.26em" });
-      gsap.set(boxes, { backgroundColor: hexToRgba(colors.paper, 1), color: colors.ink, borderColor: hexToRgba(colors.rule, 0), borderStyle: "solid" });
-      gsap.set(lids, { autoAlpha: 0, y: 4 });
-      gsap.set([...at(0), ...at(1), ...at(3), ...at(4)], { autoAlpha: 0, y: -4 });
-      gsap.set(unknownWords, { textDecorationColor: "rgba(0,0,0,0)" });
-      gsap.set($$(".xt-bar", msg), { scaleX: 0 });
-      let chipWidth = 0;
-      let rawWidth = 0;
-      if (raw && chip) {
-        gsap.set(raw, { display: "inline-block", whiteSpace: "nowrap" });
-        chipWidth = chip.offsetWidth;
-        rawWidth = raw.offsetWidth;
-        gsap.set(chip, { width: 0, paddingLeft: 0, paddingRight: 0, autoAlpha: 0 });
-        gsap.set(raw, { width: rawWidth });
-      }
-      gsap.set(wirePaths, { strokeDashoffset: 1, autoAlpha: 1 });
-      gsap.set(nodes, { autoAlpha: 0, y: 18, x: 0, scale: 1 });
-      gsap.set(intent, { autoAlpha: 0, y: 14 });
-      gsap.set(confFill, { scaleX: 0 });
-      gsap.set(routeLines, { strokeDashoffset: 1 });
-      gsap.set(pills, { autoAlpha: 0, y: 8 });
-      const lit = pills.find((p) => p.classList.contains("is-on"));
-      if (lit) {
-        gsap.set(lit, { backgroundColor: colors.paper, color: colors.soft, borderColor: colors.rule });
-      }
-      gsap.set(action, { autoAlpha: 0, y: 10 });
-      layoutRoutes();
-      gsap.set(railFill, { scaleX: 0 });
-
-      const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.inOut", duration: 0.6 } });
-
-      // 01 Ingest: the sentence separates into tokens, each with its offsets.
-      let t = startOf(0);
-      tl.to(msg, { "--gap": "0.46em", "--px": "0.3em", "--tm": "0em", duration: 0.7 }, t);
-      tl.to(boxes, { borderColor: colors.rule, duration: 0.4, stagger: 0.02 }, t + 0.2);
-      tl.to(at(0), { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.025 }, t + 0.4);
-
-      // 02 Privacy: the CNIC digits scramble, then collapse into a placeholder chip.
-      t = startOf(1);
-      tl.to(at(0), { autoAlpha: 0, duration: 0.25 }, t);
-      if (raw && chip) {
-        tl.to(raw, { scrambleText: { text: raw.textContent.replace(/\d/g, "•"), chars: "0123456789", speed: 0.5 }, duration: 0.45, ease: "none" }, t);
-        tl.to(raw, { width: 0, autoAlpha: 0, duration: 0.4, ease: "power3.in" }, t + 0.45);
-        tl.to(chip, { width: chipWidth, paddingLeft: "0.36em", paddingRight: "0.36em", autoAlpha: 1, duration: 0.4, ease: "power3.out" }, t + 0.6);
-        tl.to(at(1), { autoAlpha: 1, y: 0, duration: 0.3 }, t + 0.75);
-      }
-
-      // 03 Language ID: every token takes its shape, filled, outlined or dashed.
-      t = startOf(2);
-      tl.to(at(1), { autoAlpha: 0, duration: 0.2 }, t);
-      tokens.forEach((tok, i) => {
-        const lid = tok.dataset.lid;
-        const at2 = t + i * 0.035;
-        if (lid === "UR") {
-          tl.to(boxes[i], { backgroundColor: colors.ink, color: colors.onInk, borderColor: colors.ink, duration: 0.35 }, at2);
-        } else if (lid === "EN") {
-          tl.to(boxes[i], { borderColor: colors.ink, duration: 0.35 }, at2);
-        } else {
-          tl.set(boxes[i], { borderStyle: "dashed" }, at2);
-          tl.to(boxes[i], { borderColor: colors.soft, duration: 0.35 }, at2);
-        }
-        tl.to(lids[i], { autoAlpha: 1, y: 0, duration: 0.3 }, at2 + 0.05);
-      });
-
-      // 04 Normalise: Urdu words respell themselves into canonical forms.
-      t = startOf(3);
-      changed.forEach((tok, i) => {
-        tl.to($(".xt-w", tok), { scrambleText: { text: tok.dataset.norm, chars: "lowerCase", speed: 0.5 }, duration: 0.6, ease: "none" }, t + i * 0.12);
-      });
-      tl.to(at(3), { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.08 }, t + 0.45);
-      tl.to(unknownWords, { textDecorationColor: colors.onInk, duration: 0.3 }, t + 0.5);
-
-      // 05 Entities: amount and wallet underlined and resolved.
-      t = startOf(4);
-      tl.to($$(".xt[data-entity] .xt-bar", msg), { scaleX: 1, duration: 0.45, stagger: 0.12 }, t);
-      tl.to(at(4), { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.12 }, t + 0.25);
-
-      // 06 Concepts: phrases are marked and wired to concept nodes.
-      t = startOf(5);
-      // The per-token labels have done their job once read; fold them away so the
-      // concepts, intent and route have room below (earlier on small screens).
-      const fold = compact ? t - 0.35 : startOf(6);
-      tl.to([...lids, ...$$(".xt-sub", msg)], { height: 0, autoAlpha: 0, duration: 0.3 }, fold);
-      tl.to(msg, { rowGap: compact ? 12 : 18, duration: 0.3 }, fold);
-      tl.to($$(".xt[data-concept] .xt-bar", msg), { scaleX: 1, duration: 0.4, stagger: 0.06 }, t);
-      tl.to(wirePaths, { strokeDashoffset: 0, duration: 0.6, stagger: 0.08, ease: "power1.inOut" }, t + 0.2);
-      tl.to(nodes, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power3.out" }, t + 0.5);
-
-      // 07 Intent + urgency: the concepts converge into one intent.
-      t = startOf(6);
-      const toIntent = (i, el) => {
-        const a = el.getBoundingClientRect();
-        const b = intent.getBoundingClientRect();
-        return b.left + b.width / 2 - (a.left + a.width / 2);
-      };
-      tl.to(wirePaths, { autoAlpha: 0, duration: 0.3 }, t);
-      tl.to(nodes, { x: toIntent, scale: 0.6, duration: 0.5, ease: "power3.in" }, t);
-      tl.to(nodes, { autoAlpha: 0, duration: 0.2 }, t + 0.35);
-      tl.to(intent, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" }, t + 0.45);
-      tl.to(confFill, { scaleX: Number(confFill.style.getPropertyValue("--v")) || 0, duration: 0.5, ease: "power2.out" }, t + 0.55);
-      const conf = { v: 0 };
-      const to = Number(confNum.dataset.to);
-      tl.fromTo(
-        conf,
-        { v: 0 },
-        { v: to, duration: 0.5, ease: "power2.out", onUpdate: () => (confNum.textContent = conf.v.toFixed(2)) },
-        t + 0.55,
-      );
-
-      // 08 Route: three ways out are drawn, one lights up.
-      t = startOf(7);
-      tl.to(routeLines.filter((p) => !p.classList.contains("is-on")), { strokeDashoffset: 0, duration: 0.5 }, t);
-      tl.to(routeLines.filter((p) => p.classList.contains("is-on")), { strokeDashoffset: 0, duration: 0.6 }, t + 0.1);
-      tl.to(pills, { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.06 }, t + 0.3);
-      if (lit) {
-        tl.to(lit, { backgroundColor: colors.ink, color: colors.onInk, borderColor: colors.ink, duration: 0.25 }, t + 0.6);
-      }
-      tl.to(action, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" }, t + 0.7);
-
-      tl.to({}, { duration: 0.01 }, total - 0.01);
-      for (let k = 0; k <= last; k++) {
-        tl.addLabel(`s${k}`, labelOf(k));
-      }
-
-      const perUnit = () => window.innerHeight * (window.innerWidth < 860 ? 0.55 : 0.6);
-      trigger = ScrollTrigger.create({
-          animation: tl,
-          trigger: section,
-          start: `top top+=${mastHeight}`,
-          end: () => `+=${Math.round(total * perUnit())}`,
-          pin,
-          scrub: 0.7,
-          anticipatePin: 1,
-          snap: {
-            snapTo: "labels",
-            inertia: false,
-            duration: { min: 0.25, max: 0.7 },
-            delay: 0.2,
-            ease: "power1.inOut",
-          },
-          onUpdate(self) {
-            const time = self.animation ? self.animation.time() : 0;
-            let k = 0;
-            for (let i = 1; i <= last; i++) {
-              if (time >= startOf(i) - 0.15) {
-                k = i;
-              }
-            }
-            setStage(k);
-            markRows(time);
-            if (time > startOf(5) - 0.4 && time < startOf(6) + 0.6) {
-              layoutWires();
-            }
-            gsap.set(railFill, { scaleX: self.progress });
-          },
-      });
-      setStage(0);
-      markRows(0);
-    }, section);
-  }
-
-  // Rail buttons jump to the resting point of each stage.
-  for (const button of $$("[data-goto]", section)) {
-    button.addEventListener("click", () => {
-      const st = trigger;
-      if (!st) {
-        return;
-      }
-      const k = Number(button.dataset.goto);
-      const time = k === 0 ? labelOf(0) : labelOf(k);
-      const top = st.start + (time / total) * (st.end - st.start);
-      window.scrollTo({ top: Math.ceil(top) + 1, behavior: "smooth" });
-    });
-  }
-
-  build();
-  onWidthChange(() => {
-    ctx.revert();
-    build();
+  // 04 Normalise: respell in place; the unseen word is marked for review.
+  focus([...changed, ...unknown], 3);
+  rawEls.forEach((el, k) => {
+    tl.to(el, { scrambleText: { text: el.dataset.norm, chars: "lowerCase", speed: 0.5 }, duration: 0.45 }, 3.05 + k * 0.05);
   });
+  tl.to($$(".w-dot", msg), { scaleX: 1, duration: 0.35, ease: "power2.out" }, 3.15);
+
+  // 05 Entities: money and wallet resolve under their words.
+  focus(ents, 4);
+  tl.to(ents.map((w) => $(".w-lid", w)), { opacity: 0, duration: 0.2 }, 4.05)
+    .to(ents.map((w) => $(".w-entl", w)), { opacity: 1, duration: 0.35 }, 4.15);
+
+  // 06 Concepts: phrases underline and drop to concept nodes.
+  focus(inConcept, 5);
+  tl.fromTo(msg, { y: () => g.lift }, { y: 0, duration: 0.3, ease: "power2.inOut", immediateRender: true }, 5);
+  shift(5, 5);
+  tl.to($$(".w-ul", msg), { scaleX: 1, duration: 0.25, stagger: 0.04, ease: "power2.out" }, 5.2);
+  show(conceptNodes, 5.3, 0.3, 0.06);
+
+  // 07 Intent: the signalling concepts converge on one intent.
+  shift(6, 6);
+  tl.to(quietConcepts, { borderColor: line, color: ink2, duration: 0.3 }, 6.02);
+  draw(g.iLinks.map((l) => l.p), 6.05, 0.35, 0.04);
+  show(Array.from(intentRow.children), 6.3, 0.3, 0.05);
+  tl.to(meterBar, { scaleX: conf, duration: 0.35, ease: "power2.out" }, 6.35);
+
+  // 08 Route: three branches; one is taken.
+  shift(7, 7);
+  draw(g.rLinks.map((l) => l.p), 7.05, 0.3, 0.05);
+  show(routeNodes, 7.2, 0.25, 0.05);
+  tl.to(routeOn, { backgroundColor: ink, color: onNight, borderColor: ink, duration: 0.25 }, 7.4);
+  show(action, 7.45, 0.3);
+  tl.to({}, { duration: 0.5 }, 7.5);
+
+  // ---- left column + stat card ----
+  const count = $("[data-cx-n]", scene);
+  const h = $("[data-cx-h]", scene);
+  const p = $("[data-cx-p]", scene);
+  const items = $$("[data-cx-list] li", scene);
+  const sLabel = $("[data-stat-label]", scene);
+  const sNum = $("[data-stat-num]", scene);
+  const sCap = $("[data-stat-cap]", scene);
+  const dots = $$("[data-dots] li", scene);
+  let cur = -1;
+
+  const swap = (els, write) => {
+    gsap.killTweensOf(els);
+    gsap.to(els, {
+      autoAlpha: 0,
+      y: -6,
+      duration: 0.14,
+      ease: "power1.in",
+      onComplete: () => {
+        write();
+        gsap.fromTo(els, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "expo.out" });
+      },
+    });
+  };
+  const setStage = (i, instant = false) => {
+    if (i === cur) {
+      return;
+    }
+    cur = i;
+    const s = stages[i];
+    const write = () => {
+      count.textContent = s.n;
+      h.textContent = s.h;
+      p.textContent = s.p;
+    };
+    const writeStat = () => {
+      sLabel.textContent = s.label;
+      sNum.textContent = s.num;
+      sCap.textContent = s.cap;
+    };
+    if (instant) {
+      write();
+      writeStat();
+    } else {
+      swap([h, p], write);
+      count.textContent = s.n;
+      swap([sNum, sCap, sLabel], writeStat);
+    }
+    items.forEach((li, k) => (k === i ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current")));
+    dots.forEach((d, k) => {
+      d.classList.toggle("is-done", k < i);
+      d.classList.toggle("is-now", k === i);
+    });
+  };
+  setStage(0, true);
+
+  tl.eventCallback("onUpdate", () => {
+    setStage(Math.min(N - 1, Math.max(0, Math.floor(tl.time() + 1e-4))));
+  });
+
+  const snaps = [0, ...Array.from({ length: N }, (_, i) => (i + 0.75) / N), 1];
+  const st = ScrollTrigger.create({
+    trigger: scene,
+    start: () => `top ${mastHeight()}px`,
+    end: () => "+=" + Math.round(window.innerHeight * (N - 1)),
+    pin: true,
+    scrub: 0.8,
+    animation: tl,
+    invalidateOnRefresh: true,
+    snap: { snapTo: snaps, duration: { min: 0.25, max: 0.7 }, delay: 0.1, ease: "power2.inOut" },
+  });
+
+  // Clicking a step scrolls to that stage's resting point.
+  $$("[data-cx-step]", scene).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.cxStep);
+      const y = st.start + ((i + 0.75) / N) * (st.end - st.start);
+      window.scrollTo({ top: Math.round(y), behavior: "smooth" });
+    });
+  });
+
+  // Re-measure geometry before every refresh (resize, fonts).
+  ScrollTrigger.addEventListener("refreshInit", () => g.measure());
+  return { tl, st };
+}
+
+// Static mode (reduced motion): final state, connectors fully drawn.
+export function staticCrossing() {
+  const scene = $("[data-cx]");
+  if (!scene) {
+    return;
+  }
+  const g = createGeometry(scene);
+  g.measure();
+  window.addEventListener("resize", debounce(() => g.measure()));
 }

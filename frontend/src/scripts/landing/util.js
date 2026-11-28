@@ -1,85 +1,69 @@
-// Small DOM and timing helpers shared by the landing scenes.
+// Small DOM helpers shared by the landing scenes. No layout reads happen
+// inside scrubbed callbacks: geometry is measured here, on setup and refresh.
 
-export const $ = (selector, root = document) => root.querySelector(selector);
-export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+export const $ = (sel, root = document) => root.querySelector(sel);
+export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-// Waits for webfonts (max 1.5 s) so word positions are measured correctly.
-export function fontsSettled() {
-  const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
-  return Promise.race([document.fonts.ready, timeout]);
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+// Design token value (colours are read, never hard-coded).
+export function token(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-// Keeps the sticky offset equal to the real masthead height.
+// Offset of `el` inside `root`, ignoring transforms (sums offsetLeft/Top).
+export function offsetIn(el, root) {
+  let x = 0;
+  let y = 0;
+  let node = el;
+  while (node && node !== root) {
+    x += node.offsetLeft;
+    y += node.offsetTop;
+    node = node.offsetParent;
+  }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+}
+
+// Vertical cubic from (x1, y1) down to (x2, y2).
+export function drop(x1, y1, x2, y2) {
+  const m = (y1 + y2) / 2;
+  return `M${x1.toFixed(1)} ${y1.toFixed(1)} C${x1.toFixed(1)} ${m.toFixed(1)} ${x2.toFixed(1)} ${m.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+
+export function path(svg, cls, unit = false) {
+  const p = document.createElementNS(SVG_NS, "path");
+  if (cls) {
+    p.setAttribute("class", cls);
+  }
+  if (unit) {
+    p.setAttribute("pathLength", "1");
+  }
+  svg.appendChild(p);
+  return p;
+}
+
+export function mastHeight() {
+  const mast = $(".mast");
+  return mast ? mast.offsetHeight : 56;
+}
+
 export function syncMast() {
-  const mast = document.querySelector(".mast");
-  const height = mast ? Math.round(mast.getBoundingClientRect().height) : 70;
-  document.documentElement.style.setProperty("--mast-h", height + "px");
-  return height;
+  document.documentElement.style.setProperty("--mh", mastHeight() + "px");
 }
 
-// Calls back after the viewport width settles (height-only changes from
-// mobile URL bars are ignored).
-export function onWidthChange(callback, wait = 260) {
-  let width = window.innerWidth;
-  let timer = 0;
-  window.addEventListener("resize", () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (window.innerWidth !== width) {
-        width = window.innerWidth;
-        callback();
-      }
-    }, wait);
-  });
+export function fontsSettled(timeout = 2500) {
+  if (!document.fonts || !document.fonts.ready) {
+    return Promise.resolve();
+  }
+  return Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, timeout))]);
 }
 
-// Rect of el relative to the rect of host.
-export function relRect(el, host) {
-  const a = el.getBoundingClientRect();
-  const b = host.getBoundingClientRect();
-  return {
-    left: a.left - b.left,
-    top: a.top - b.top,
-    right: a.right - b.left,
-    bottom: a.bottom - b.top,
-    width: a.width,
-    height: a.height,
-    cx: a.left - b.left + a.width / 2,
-    cy: a.top - b.top + a.height / 2,
+export function debounce(fn, ms = 150) {
+  let id;
+  return (...args) => {
+    clearTimeout(id);
+    id = setTimeout(() => fn(...args), ms);
   };
 }
 
-// A soft S-curve between two points, vertical first.
-export function vCurve(x1, y1, x2, y2) {
-  const my = (y1 + y2) / 2;
-  return `M${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${my.toFixed(1)}, ${x2.toFixed(1)} ${my.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-}
-
-// A soft S-curve between two points, horizontal first.
-export function hCurve(x1, y1, x2, y2) {
-  const mx = (x1 + x2) / 2;
-  return `M${x1.toFixed(1)} ${y1.toFixed(1)} C ${mx.toFixed(1)} ${y1.toFixed(1)}, ${mx.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-}
-
-export function svgPath(svg, attrs = {}) {
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("pathLength", "1");
-  for (const [key, value] of Object.entries(attrs)) {
-    path.setAttribute(key, value);
-  }
-  svg.append(path);
-  return path;
-}
-
-// Formats a number the same way the build did ("5.16", "2,025").
-export function formatLike(template, value) {
-  const decimals = (template.split(".")[1] || "").length;
-  return new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(value);
-}
-
-export function parseFigure(text) {
-  return Number(String(text).replace(/,/g, ""));
-}
+export const isDesktop = () => window.matchMedia("(min-width: 900px)").matches;
