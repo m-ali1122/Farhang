@@ -1,0 +1,127 @@
+{
+ "benchmark": {
+  "gold_sha256": "305194d98640090734734e1201e821f8fa96cfa29ac6a24e5c99954dc4f6d7cc",
+  "items_sha256": "17cdb556680256016f7706ac2922d766645aef30162f4290df9bbc43987d3f61",
+  "n_items": 72,
+  "privacy_version": "1.0",
+  "tokenizer_version": "1.0",
+  "version": "v1"
+ },
+ "n_items": 72,
+ "rule": "Cascade rule: items Farhang routes to the LLM take that LLM's intent; every other item keeps Farhang's intent (HANDLE answers it, HUMAN escalates it). CRITICAL recall and LLM calls come from Farhang's own urgency and routes, because the LLM only sees routed items. Item-level bootstrap (2,000 resamples, seed 13) gives the 95% intervals.",
+ "front_layer": {
+  "llm_share": 0.1389,
+  "critical_recall": 1.0,
+  "critical_items": 10
+ },
+ "systems": [
+  {
+   "id": "farhang",
+   "kind": "farhang",
+   "label": "Farhang",
+   "intent_accuracy": {
+    "ci_high": 0.9306,
+    "ci_low": 0.7639,
+    "value": 0.8472
+   },
+   "critical_recall": {
+    "ci_high": 1.0,
+    "ci_low": 1.0,
+    "value": 1.0
+   },
+   "llm_calls_per_1000": 138.8889,
+   "cost_per_1000_usd": 0.0,
+   "p50_latency_ms": 2.677
+  },
+  {
+   "id": "llm-deepseek/deepseek-v4.1-flash",
+   "kind": "llm",
+   "label": "DeepSeek v4.1 Flash",
+   "intent_accuracy": {
+    "ci_high": 0.9861,
+    "ci_low": 0.8889,
+    "value": 0.9444
+   },
+   "critical_recall": {
+    "ci_high": 1.0,
+    "ci_low": 0.6667,
+    "value": 0.9
+   },
+   "llm_calls_per_1000": 1000.0,
+   "cost_per_1000_usd": 0.1169,
+   "p50_latency_ms": 1576.4215
+  },
+  {
+   "id": "cascade:llm-deepseek/deepseek-v4.1-flash",
+   "kind": "cascade",
+   "label": "Farhang → DeepSeek v4.1 Flash",
+   "intent_accuracy": {
+    "value": 0.9306,
+    "ci_low": 0.8611,
+    "ci_high": 0.9861
+   },
+   "critical_recall": 1.0,
+   "llm_calls_per_1000": 138.9
+  },
+  {
+   "id": "llm-google/gemma-4-31b-it",
+   "kind": "llm",
+   "label": "Gemma 4 31B",
+   "intent_accuracy": {
+    "ci_high": 1.0,
+    "ci_low": 0.9583,
+    "value": 0.9861
+   },
+   "critical_recall": {
+    "ci_high": 1.0,
+    "ci_low": 0.6667,
+    "value": 0.9
+   },
+   "llm_calls_per_1000": 1000.0,
+   "cost_per_1000_usd": 0.2403,
+   "p50_latency_ms": 2173.884
+  },
+  {
+   "id": "cascade:llm-google/gemma-4-31b-it",
+   "kind": "cascade",
+   "label": "Farhang → Gemma 4 31B",
+   "intent_accuracy": {
+    "value": 0.9306,
+    "ci_low": 0.8611,
+    "ci_high": 0.9861
+   },
+   "critical_recall": 1.0,
+   "llm_calls_per_1000": 138.9
+  },
+  {
+   "id": "llm-qwen/qwen3.8-27b",
+   "kind": "llm",
+   "label": "Qwen 3.8 27B",
+   "intent_accuracy": {
+    "ci_high": 0.9861,
+    "ci_low": 0.8611,
+    "value": 0.9306
+   },
+   "critical_recall": {
+    "ci_high": 1.0,
+    "ci_low": 0.6667,
+    "value": 0.9
+   },
+   "llm_calls_per_1000": 1000.0,
+   "cost_per_1000_usd": 0.3551,
+   "p50_latency_ms": 1669.132
+  },
+  {
+   "id": "cascade:llm-qwen/qwen3.8-27b",
+   "kind": "cascade",
+   "label": "Farhang → Qwen 3.8 27B",
+   "intent_accuracy": {
+    "value": 0.9167,
+    "ci_low": 0.8472,
+    "ci_high": 0.9722
+   },
+   "critical_recall": 1.0,
+   "llm_calls_per_1000": 138.9
+  }
+ ]
+}
