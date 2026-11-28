@@ -307,6 +307,22 @@ textarea {
   }
 }
 
+.mast .btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .mast {
+    gap: 12px;
+  }
+
+  .mast .btn {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+}
+
 /* Footer */
 .foot {
   display: grid;

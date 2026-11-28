@@ -4,402 +4,585 @@ import Masthead from "../components/Masthead.astro";
 import Footer from "../components/Footer.astro";
 import replay from "../data/replay.json";
 import "../styles/landing.css";
-import {
-  STAGES,
-  rawOf,
-  lidCounts,
-  changedTokens,
-  isUrgent,
-  fixed,
-  words,
-  shapeData,
-  maskedRuns,
-} from "../lib/view.js";
+import { STAGES, rawOf, lidCounts, changedTokens, isUrgent, fixed, words } from "../lib/view.js";
 
+// Everything on this page is rendered from recorded API responses at build time.
 const res = replay.responses;
 const sample = (id) => replay.samples.find((s) => s.id === id);
-const hero = ["transfer", "fraud", "hinglish"].map((id) => {
-  const s = sample(id);
-  const r = res[id];
+const nf = new Intl.NumberFormat("en-US");
+
+/* ---------- Hero: the real spelling variants of one word ---------- */
+const g = replay.graph.pese;
+const variants = g.surfaces.map((s) => s.surface);
+// Hand-placed scatter (desktop x,y, phone x,y, scale). Positions are layout, not data.
+const SCATTER = [
+  [3, 8, 0, 4, 1.15, -3],
+  [30, 0, 100, 0, 0.72, 2],
+  [56, 12, 10, 30, 1.4, -1.5],
+  [96, 0, 96, 26, 0.86, 4],
+  [12, 72, 0, 64, 0.95, 2.5],
+  [38, 50, 64, 50, 0.66, -4],
+  [68, 84, 18, 96, 1.2, 1],
+  [92, 58, 100, 84, 1, -2],
+];
+const heroVariants = variants.map((v, i) => {
+  const [x, y, xm, ym, s, r] = SCATTER[i % SCATTER.length];
+  return { v, style: `--x:${x}%;--y:${y}%;--xm:${xm}%;--ym:${ym}%;--s:${s};--r:${r}deg` };
+});
+
+/* ---------- The crossing: one real message, stage by stage ---------- */
+const T = res.transfer;
+const tSample = sample("transfer");
+const tText = tSample.text;
+const counts = lidCounts(T.tokens);
+const changed = changedTokens(T.tokens);
+const respelled = changed.filter((t) => t.method !== "unknown_variant");
+const unknown = T.tokens.filter((t) => t.method === "unknown_variant");
+const conceptOf = new Map();
+T.concepts.forEach((c) => c.tokens.forEach((i) => conceptOf.set(i, c.id)));
+const entityLabel = (e) => (e.type === "amount" ? `${e.currency} ${nf.format(e.value)}` : e.id);
+
+const xTokens = T.tokens.map((tok, k) => {
+  const raw = rawOf(tText, tok);
+  const mask = T.masked_spans.find((m) => m.span[0] === tok.span[0] && m.span[1] === tok.span[1]);
+  const ent = T.entities.find((e) => e.span[0] === tok.span[0] && e.span[1] === tok.span[1]);
+  const prev = T.tokens[k - 1];
+  const isUnknown = tok.method === "unknown_variant";
+  const isChanged = !mask && tok.lid !== "OTH" && tok.norm !== tok.t;
   return {
-    label: s.label,
-    pack: r.pack_version,
-    tokens: r.tokens.map((t) => ({
-      raw: rawOf(s.text, t),
-      norm: t.norm,
-      lid: t.lid,
-      method: t.method,
-    })),
-    intent: r.intent.id,
-    confidence: fixed(r.intent.confidence),
-    urgency: r.urgency,
-    route: r.route,
-    reason: r.route_reason,
-    urgent: isUrgent(r),
+    i: tok.i,
+    raw,
+    norm: tok.norm,
+    lid: tok.lid,
+    mask: mask ? mask.placeholder : null,
+    maskType: mask ? mask.type : null,
+    tight: Boolean(prev && prev.span[1] === tok.span[0]),
+    off: `${tok.span[0]}–${tok.span[1]}`,
+    changed: isChanged,
+    unknown: isUnknown,
+    method: tok.method,
+    entity: ent ? entityLabel(ent) : null,
+    entityType: ent ? ent.type : null,
+    concept: conceptOf.get(tok.i) ?? null,
   };
 });
 
-const t = res.transfer;
-const tText = sample("transfer").text;
-const counts = lidCounts(t.tokens);
-const changed = changedTokens(t.tokens);
-const runs = maskedRuns(tText, t.masked_spans);
-const timing = Object.entries(t.timing_ms).filter(([k]) => k !== "total");
-const slowest = Math.max(...timing.map(([, v]) => v));
-const g = replay.graph.pese;
-const variants = g.surfaces.map((s) => s.surface);
-const requiredIntents = g.intents.filter((i) => i.role === "required");
-const optionalIntents = g.intents.filter((i) => i.role === "optional");
+const signals = T.explanation.filter((e) => e[2] === "SIGNALS" && e[1] === T.intent.id).map((e) => e[0].replace("+", " + "));
+const ROUTES = ["HANDLE", "LLM", "HUMAN_PRIORITY"];
+const ROUTE_NAME = { HANDLE: "Handle", LLM: "LLM", HUMAN_PRIORITY: "Human first" };
+const llmCalls = (r) => (r.route === "LLM" ? 1 : 0);
+const ms = (v) => fixed(v, 2);
+// Splits masked text into plain runs and placeholder chips.
+const chipRuns = (text) => text.split(/(<[A-Z]+_\d+>)/).filter(Boolean).map((part) => ({ part, chip: /^<[A-Z]+_\d+>$/.test(part) }));
 
+const stageCopy = [
+  {
+    title: "Exactly as typed.",
+    line: `${T.tokens.length} tokens, each keeping its offsets into the original text, so every later stage can point back at what the person wrote.`,
+  },
+  {
+    title: "The CNIC never leaves.",
+    line: "Rules with checksums find CNIC, phone, IBAN, card and email, and swap them for typed placeholders before anything else runs.",
+  },
+  {
+    title: "Every word gets a language.",
+    line: "Filled is Urdu, outlined is English, dashed is other: names, numbers, placeholders. Tagged before anything is respelled, so English is never “corrected” into Urdu.",
+  },
+  {
+    title: "One spelling per word.",
+    line: "Urdu words snap to their cluster’s canonical form, English slang expands. A spelling it cannot place is flagged for review, not guessed.",
+  },
+  {
+    title: "Amounts and wallets, resolved.",
+    line: T.entities.map((e) => `${e.surface} becomes ${entityLabel(e)}`).join(", ") + ". Values and ids, not strings.",
+  },
+  {
+    title: "Words become concepts.",
+    line: "Phrases map to language-independent concept nodes. The same nodes are shared by every language pack.",
+  },
+  {
+    title: "Concepts add up to an intent.",
+    line: `${signals.join(" and ")} signal ${words(T.intent.id)}. Confidence is calibrated; urgency follows conservative rules.`,
+  },
+  {
+    title: "Handled. No model needed.",
+    line: "Confident and templated, so the router returns a template action and never calls an LLM. The threshold is configuration, not code.",
+  },
+];
+
+const ledger = [
+  { label: "Tokens, offsets kept", value: String(T.tokens.length), big: String(T.tokens.length), unit: "tokens" },
+  {
+    label: "Private items hidden",
+    value: `${T.masked_spans.length} · ${T.masked_spans.map((m) => m.type).join(", ")}`,
+    big: String(T.masked_spans.length),
+    unit: `private item${T.masked_spans.length === 1 ? "" : "s"} hidden`,
+  },
+  {
+    label: "Words tagged",
+    value: `UR ${counts.UR} · EN ${counts.EN} · OTH ${counts.OTH}`,
+    big: `${counts.UR}/${counts.EN}/${counts.OTH}`,
+    unit: "UR / EN / OTH",
+  },
+  {
+    label: "Words respelled",
+    value: `${respelled.length}${unknown.length ? ` · ${unknown.length} to review` : ""}`,
+    big: String(respelled.length),
+    unit: "words respelled",
+  },
+  { label: "Entities resolved", value: String(T.entities.length), big: String(T.entities.length), unit: "entities resolved" },
+  { label: "Concepts found", value: String(T.concepts.length), big: String(T.concepts.length), unit: "concepts found" },
+  {
+    label: "Intent",
+    value: `${T.intent.id} · ${fixed(T.intent.confidence)}`,
+    big: fixed(T.intent.confidence),
+    unit: `confidence · ${words(T.intent.id)}`,
+  },
+  { label: "LLM calls", value: `${llmCalls(T)} · ${T.route}`, big: String(llmCalls(T)), unit: `LLM calls · ${T.route}` },
+];
+
+/* ---------- Three ways out ---------- */
 const routeCards = [
-  {
-    route: "HANDLE",
-    title: "Handle",
-    line: "Confident, templated, routine. No LLM call at all.",
-    id: "transfer",
-  },
-  {
-    route: "LLM",
-    title: "LLM",
-    line: "Open-ended. The model gets a compact, masked payload, never the raw message.",
-    id: "vague",
-  },
-  {
-    route: "HUMAN_PRIORITY",
-    title: "Human, first",
-    line: "Fraud or money leaving now. Goes to a person, whatever the confidence.",
-    id: "fraud",
-  },
-].map((c) => ({ ...c, r: res[c.id], text: sample(c.id).text }));
+  { id: "transfer", line: "Confident and routine. A template action, no model call." },
+  { id: "vague", line: "Too open for a template. The model gets a short, masked payload, never the raw message." },
+  { id: "fraud", line: "Fraud or money leaving now. A person sees it first, whatever the confidence." },
+].map((c) => ({ ...c, r: res[c.id], s: sample(c.id), urgent: isUrgent(res[c.id]) }));
+const payload = res.vague.llm_payload;
 
-const ur = res.transfer;
+/* ---------- Language as data ---------- */
 const hi = res.hinglish;
-const urConcepts = ur.concepts.map((c) => c.id);
-const hiConcepts = hi.concepts.map((c) => c.id);
-const shared = urConcepts.filter((c) => hiConcepts.includes(c));
-const packs = replay.packs.packs;
+const hiSample = sample("hinglish");
+const hiIds = hi.concepts.map((c) => c.id);
+const urIds = T.concepts.map((c) => c.id);
+const shared = urIds.filter((c) => hiIds.includes(c));
+const orderFor = (list) => [...list.filter((c) => shared.includes(c.id)).sort((a, b) => shared.indexOf(a.id) - shared.indexOf(b.id)), ...list.filter((c) => !shared.includes(c.id))];
+const packCols = [
+  { key: "ur", name: "Roman Urdu + English", r: T, text: tText, masked: T.masked_text, concepts: orderFor(T.concepts) },
+  { key: "hi", name: "Hindi-English", r: hi, text: hiSample.text, masked: hi.masked_text, concepts: orderFor(hi.concepts) },
+];
+const packs = [...replay.packs.packs].sort((a, b) => b.n_surfaces - a.n_surfaces);
+const packName = { "ur-roman-en": "Roman Urdu + English", "hi-roman-en": "Hindi-English" };
+
+/* ---------- Measured ---------- */
+const timing = Object.entries(T.timing_ms).filter(([k]) => k !== "total");
+const slowest = Math.max(...timing.map(([, v]) => v));
 const bench = replay.benchmark;
-const morphData = shapeData(t);
+
+/* ---------- Run it yourself ---------- */
+const urPack = packs.find((p) => p.id === "ur-roman-en");
+const unseen = res.unseen;
+const unseenWord = unseen.tokens.find((t) => t.method === "unknown_variant");
+const figures = [
+  { n: ms(T.timing_ms.total), unit: "ms", label: "for the whole pipeline on the message above" },
+  { n: String(variants.length), unit: "", label: `spellings of “${g.canonical.text}” in the graph, one canonical form` },
+  { n: nf.format(urPack.n_surfaces), unit: "", label: `surface forms in the ${urPack.id} pack` },
+  { n: String(llmCalls(T)), unit: "", label: "LLM calls for the handled transfer complaint" },
+];
 ---
 
 <Base
-  title="Farhang — the language layer between people and models"
-  description="Farhang reads code-mixed Roman Urdu before your model does: masks private data, tags every word, fixes spelling, finds intent and urgency, and routes each message."
+  title="Farhang — the layer that reads Roman Urdu before your model does"
+  description="Farhang reads code-mixed Roman Urdu before your model does: hides private data, tags every word, settles spelling, finds intent and urgency, and routes each message."
 >
   <Masthead page="home" />
-  <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-head">
-        <div>
-          <p class="kicker">A language layer for code-mixed Roman Urdu · Banking demo</p>
-          <h1 class="display" id="hero-title" data-split>
-            Reads people <em>before</em> your model does.
-          </h1>
-        </div>
-        <div class="hero-side">
-          <p class="lede">
-            One call in front of your LLM. Farhang masks private data, tags every word's
-            language, fixes free spelling, finds entities, concepts, intent and urgency,
-            then decides if a message needs a model, a human, or neither.
+  <main id="main" class="landing">
+    <!-- 1 · HERO ------------------------------------------------------------ -->
+    <section class="hero" id="problem" aria-labelledby="hero-title" data-hero>
+      <div class="hero-pin">
+        <canvas class="hero-gl" data-field aria-hidden="true"></canvas>
+        <div class="hero-field" data-hero-field>
+          <p class="sr-only">
+            The word {g.canonical.text} is written {variants.length} ways: {variants.join(", ")}. Farhang reads all of them as one canonical form.
           </p>
-          <div class="hero-cta">
-            <a class="btn btn-ink" href="/console">Try the console <span aria-hidden="true">→</span></a>
-            <a class="btn btn-line" href="#pipeline">See the pipeline</a>
+          <ul class="variants" aria-hidden="true">
+            {heroVariants.map((h) => (
+              <li class="v" style={h.style}><span class="v-in"><span class="v-w">{h.v}</span></span></li>
+            ))}
+          </ul>
+          <div class="canon" aria-hidden="true" data-canon>
+            <span class="canon-w">{g.canonical.text}</span>
+            <span class="canon-meta mono">/{g.phonetic_key}/ · {g.canonical.lid} · {g.canonical.cluster}</span>
+          </div>
+          <p class="field-cap mono" aria-hidden="true">
+            <span data-cap-a>{variants.length} ways people write “money”, from the {g.pack} spelling graph</span>
+            <span data-cap-b>{variants.length} spellings → 1 canonical form</span>
+          </p>
+        </div>
+        <div class="hero-copy">
+          <div class="hero-title-wrap">
+            <p class="kicker">Farhang · a language layer for Pakistani banking support</p>
+            <h1 class="hero-title" id="hero-title" data-split>
+              The layer that reads Roman Urdu <em>before</em> your model does.
+            </h1>
+          </div>
+          <div class="hero-side">
+            <p class="lede">
+              People write <span class="ex">paise</span> {variants.length} different ways and paste their CNIC into the chat.
+              Farhang hides what is private, settles every spelling, finds intent and urgency,
+              and decides whether a message needs a model at all.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-ink" href="/console?sample=transfer">Run a message <span aria-hidden="true">→</span></a>
+              <a class="btn btn-line" href="#crossing">See how it works</a>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <figure class="plate" data-plate>
-        <canvas class="plate-gl" data-membrane aria-hidden="true"></canvas>
-        <div class="plate-half plate-human">
-          <p class="plate-label"><span>01</span> What people type</p>
-          <p class="raw" data-raw></p>
-        </div>
-        <div class="plate-half plate-model on-ink">
-          <p class="plate-label"><span>02</span> What your model receives</p>
-          <div class="out">
-            <p class="out-norm" data-norm></p>
-            <dl class="out-fields" data-fields>
-              <div><dt>intent</dt><dd data-f="intent"></dd></div>
-              <div><dt>urgency</dt><dd data-f="urgency"></dd></div>
-              <div><dt>route</dt><dd data-f="route"></dd></div>
+    <!-- 2 · THE CROSSING ---------------------------------------------------- -->
+    <section class="crossing" id="pipeline" aria-labelledby="crossing-title" data-crossing>
+      <span class="anchor" id="crossing"></span>
+      <div class="x-pin" data-x-pin>
+        <nav class="x-rail" aria-label="Pipeline stages" data-rail>
+          <ol>
+            {STAGES.map((s, i) => (
+              <li data-i={i}>
+                <button type="button" data-goto={i}>
+                  <span class="mono">{String(i + 1).padStart(2, "0")}</span>
+                  <span class="x-rail-name">{s.name}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <span class="x-rail-track" aria-hidden="true"><i data-rail-fill></i></span>
+        </nav>
+
+        <div class="x-body">
+          <div class="x-main">
+            <header class="x-head">
+              <p class="kicker" id="crossing-title">The crossing · one recorded message, eight stages</p>
+              <ol class="x-copy" data-copy>
+                {stageCopy.map((c, i) => (
+                  <li class="x-step" data-i={i}>
+                    <h2 class="x-title"><span class="x-num mono">{String(i + 1).padStart(2, "0")}</span>{c.title}</h2>
+                    <p class="x-line">{c.line}</p>
+                  </li>
+                ))}
+              </ol>
+            </header>
+
+            <div class="x-stage" data-x-stage>
+              <svg class="x-wires" data-wires aria-hidden="true"></svg>
+              <p class="sr-only">Message as typed: {tText.replace(/\d{5}-\d{7}-\d/, "[CNIC]")}. Normalised and masked: {T.normalised_text}.</p>
+              <div class="x-msg" data-msg aria-hidden="true">
+                {xTokens.map((x) => (
+                  <span
+                    class="xt"
+                    data-i={x.i}
+                    data-lid={x.lid}
+                    data-tight={x.tight ? "" : undefined}
+                    data-changed={x.changed ? "" : undefined}
+                    data-unknown={x.unknown ? "" : undefined}
+                    data-mask={x.mask ? "" : undefined}
+                    data-entity={x.entity ? "" : undefined}
+                    data-concept={x.concept ?? undefined}
+                    data-raw={x.raw}
+                    data-norm={x.norm}
+                  >
+                    <span class="xt-lid mono">{x.lid}</span>
+                    <span class="xt-box">
+                      {x.mask ? (
+                        <>
+                          <span class="xt-raw">{x.raw}</span>
+                          <span class="xt-chip mono">{x.mask}</span>
+                        </>
+                      ) : (
+                        <span class="xt-w">{x.changed ? x.norm : x.raw}</span>
+                      )}
+                      <i class="xt-bar"></i>
+                    </span>
+                    <span class="xt-sub mono">
+                      <span class="xs" data-at="0">{x.off}</span>
+                      {x.mask && <span class="xs" data-at="1">{x.maskType} · hidden</span>}
+                      {x.changed && <span class="xs" data-at="3">was {x.raw}</span>}
+                      {x.unknown && <span class="xs" data-at="3">new · review</span>}
+                      {x.entity && <span class="xs xs-strong" data-at="4">{x.entity}</span>}
+                    </span>
+                  </span>
+                ))}
+              </div>
+
+              <div class="x-below" data-below>
+                <ul class="x-concepts" data-concepts>
+                  {T.concepts.map((c) => (
+                    <li class="xc" data-c={c.id} data-tokens={c.tokens.join(",")}>
+                      <b class="mono">{c.id}</b>
+                      <span>“{c.phrase}”</span>
+                    </li>
+                  ))}
+                </ul>
+                <div class="x-intent" data-intent>
+                  <p class="x-intent-k mono">intent</p>
+                  <p class="x-intent-name">{words(T.intent.id)}</p>
+                  <div class="x-conf">
+                    <span class="x-conf-bar" role="img" aria-label={`Confidence ${fixed(T.intent.confidence)}`}>
+                      <i style={`--v:${T.intent.confidence}`} data-conf></i>
+                    </span>
+                    <span class="mono" data-conf-n data-to={fixed(T.intent.confidence)}>{fixed(T.intent.confidence)}</span>
+                    <span class="badge" data-urgent={String(T.urgency === "CRITICAL")}>{T.urgency}</span>
+                  </div>
+                </div>
+                <div class="x-routes" data-routes>
+                  <svg class="x-route-lines" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
+                    {ROUTES.map((r, i) => (
+                      <path
+                        d={`M300 0 C 300 30, ${100 + i * 200} 26, ${100 + i * 200} 60`}
+                        pathLength="1"
+                        data-route-line={r}
+                        class={r === T.route ? "is-on" : ""}
+                      />
+                    ))}
+                  </svg>
+                  <ul class="x-route-pills">
+                    {ROUTES.map((r) => (
+                      <li class={r === T.route ? "xr is-on" : "xr"} data-route={r}>
+                        <span class="mono">{r}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="x-action" data-action><span class="mono">template action · {llmCalls(T)} LLM calls</span> {T.action}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="ledger" aria-label="Ledger for this request" data-ledger>
+            <div class="ledger-big" aria-hidden="true">
+              <span class="ledger-n" data-big>{ledger[0].big}</span>
+              <span class="ledger-unit" data-unit>{ledger[0].unit}</span>
+            </div>
+            <dl class="ledger-rows">
+              {ledger.map((row, i) => (
+                <div class="lr" data-i={i} data-big={row.big} data-unit={row.unit}>
+                  <dt>{row.label}</dt>
+                  <dd class="mono">{row.value}</dd>
+                </div>
+              ))}
+              <div class="lr lr-total" data-i="7">
+                <dt>Total time</dt>
+                <dd class="mono">{ms(T.timing_ms.total)} ms</dd>
+              </div>
             </dl>
-          </div>
-        </div>
-        <div class="flyers" data-flyers aria-hidden="true"></div>
-        <figcaption class="plate-cap">
-          <span>Fig. 1</span>
-          <span data-cap>{hero[0].label}</span>
-          <span class="muted">· Real responses, recorded from the pipeline at <code>{replay.source_commit}</code></span>
-        </figcaption>
-      </figure>
-      <script type="application/json" id="hero-data" set:html={JSON.stringify(hero)} />
-    </section>
-
-    <section class="sec lexicon" id="problem" aria-labelledby="problem-title">
-      <div class="lex-copy">
-        <p class="kicker">§1 · The problem</p>
-        <h2 class="h2" id="problem-title">Nobody spells <em>paise</em> the same way twice.</h2>
-        <p class="lede">
-          People in Pakistan type to banks and support bots in Roman Urdu mixed with English.
-          There is no standard spelling, vowels get dropped, and short words like
-          <i>me</i>, <i>to</i> and <i>hi</i> are valid in both languages.
-        </p>
-        <ul class="harms">
-          <li><b>Misread.</b> Short, noisy, urgent messages get the wrong intent.</li>
-          <li><b>Costly.</b> Every message goes to a large model with a long prompt.</li>
-          <li><b>Inconsistent.</b> Same request, different spelling, different answer.</li>
-          <li><b>Exposed.</b> CNIC, phone and account numbers reach third-party APIs.</li>
-        </ul>
-      </div>
-      <article class="entry" aria-label="Lexicon entry for paise">
-        <header class="entry-head">
-          <span class="entry-hw">{g.canonical.text}</span>
-          <span class="entry-key">/{g.phonetic_key}/</span>
-          <span class="entry-pos">{g.canonical.lid} · canonical · {g.canonical.cluster}</span>
-        </header>
-        <p class="entry-forms">
-          <span class="muted">Written as</span>
-          <i>{variants.join(", ")}</i>
-        </p>
-        <ol class="entry-senses">
-          {g.concepts.map((c) => (
-            <li>
-              expresses <b>{c.concept}</b> in “{c.via}” <span class="muted">({c.source}, {c.weight})</span>
-            </li>
-          ))}
-        </ol>
-        <p class="entry-intents">
-          <span class="muted">Signals</span>
-          {requiredIntents.map((i) => <span class="chip"><b>required</b>{i.intent}</span>)}
-          {optionalIntents.map((i) => <span class="chip"><b>optional</b>{i.intent}</span>)}
-        </p>
-        <footer class="entry-foot mono">GET /v1/graph/explain?surface=pese · {g.pack}</footer>
-      </article>
-    </section>
-
-    <section class="pipe" id="pipeline" aria-labelledby="pipe-title" style={`--stages:${STAGES.length}`}>
-      <div class="pipe-sticky">
-        <div class="pipe-head">
-          <p class="kicker">§2 · The pipeline</p>
-          <h2 class="h2" id="pipe-title">Eight small stages. <em>Every one</em> inspectable.</h2>
-        </div>
-        <ol class="pipe-rail" data-rail>
-          {STAGES.map((s, i) => (
-            <li data-i={i}>
-              <button type="button" data-goto={i}>
-                <span class="mono">0{i}</span>
-                {s.name}
-              </button>
-            </li>
-          ))}
-        </ol>
-        <div class="pipe-stages" data-stages>
-          <article class="stage" data-i="0">
-            <h3 class="h3">A message, exactly as typed.</h3>
-            <p class="muted">One tokenizer for the whole system. Offsets into the original text are kept, so every later stage can point back at what the person wrote.</p>
-            <p class="stage-quote">“{tText}”</p>
-            <p class="stage-meta mono">{t.tokens.length} tokens · offsets kept</p>
-          </article>
-          <article class="stage" data-i="1">
-            <h3 class="h3">Private data never leaves.</h3>
-            <p class="muted">CNIC, phone, IBAN, card and email are found by rules with checksums and replaced by typed placeholders. Anything downstream, LLMs included, sees only the mask.</p>
-            <p class="stage-quote">
-              {runs.map((run) => (run.mask ? <span class="mask-chip">{run.mask}</span> : <span>{run.text}</span>))}
+            <p class="ledger-foot mono">
+              Recorded response · {T.pack_version} · commit {replay.source_commit}
             </p>
-            <p class="stage-meta mono">{t.masked_spans.map((m) => `${m.type} → ${m.placeholder}`).join(" · ")}</p>
-          </article>
-          <article class="stage" data-i="2">
-            <h3 class="h3">Every word gets a language.</h3>
-            <p class="muted">Urdu, English, or other: names, numbers, placeholders. Rules first, then a trained tagger. Language tagging comes before normalisation, so English is never “corrected” into Urdu.</p>
-            <div class="tok-row">
-              {t.tokens.map((tok) => (
-                <span class="tok" data-lid={tok.lid} data-method={tok.method}>
-                  <sup>{tok.lid}</sup>
-                  <span class="tok-t">{tok.t}</span>
-                </span>
-              ))}
-            </div>
-            <p class="stage-meta mono">UR {counts.UR} · EN {counts.EN} · OTH {counts.OTH}</p>
-          </article>
-          <article class="stage" data-i="3">
-            <h3 class="h3">Only Urdu gets respelled.</h3>
-            <p class="muted">Urdu tokens map to their cluster's canonical form through the pack's spelling-variant graph. English gets a small slang map. Spellings it cannot place are flagged for review.</p>
-            <ul class="pairs">
-              {changed.map((tok) => (
-                <li>
-                  <span class="mono">{tok.t}</span>
-                  <span aria-hidden="true">→</span>
-                  <span class="mono">{tok.norm}</span>
-                  <span class="muted">{tok.method}</span>
-                </li>
-              ))}
-            </ul>
-          </article>
-          <article class="stage" data-i="4">
-            <h3 class="h3">Entities resolved to ids.</h3>
-            <p class="muted">Banks, wallets, telcos and amounts are matched across Urdu script, Roman Urdu and English. Amounts come back as values, not just spans.</p>
-            <div class="chips">
-              {t.entities.map((e) => (
-                <span class="chip">
-                  <b>{e.type}</b>
-                  {e.id ?? `${e.value} ${e.currency}`}
-                  <span class="muted">← {e.surface}</span>
-                </span>
-              ))}
-            </div>
-          </article>
-          <article class="stage" data-i="5">
-            <h3 class="h3">Words become concepts.</h3>
-            <p class="muted">Phrases map to language-independent concept nodes. The concept set is shared by every pack, which is what lets a new language work with zero intent labels.</p>
-            <ul class="pairs">
-              {t.concepts.map((c) => (
-                <li>
-                  <span class="mono">“{c.phrase}”</span>
-                  <span aria-hidden="true">→</span>
-                  <b class="mono">{c.id}</b>
-                  <span class="muted">{c.weight}</span>
-                </li>
-              ))}
-            </ul>
-          </article>
-          <article class="stage" data-i="6">
-            <h3 class="h3">Intent, with calibrated confidence.</h3>
-            <p class="muted">A classifier over text and concepts, plus concept rules. Urgency rules are conservative: any fraud concept forces CRITICAL.</p>
-            <p class="stage-intent">{words(t.intent.id)}</p>
-            <div class="bar" role="img" aria-label={`Confidence ${fixed(t.intent.confidence)}`}>
-              <i style={`width:${t.intent.confidence * 100}%`}></i>
-            </div>
-            <p class="stage-meta mono">
-              confidence {fixed(t.intent.confidence)} · then {t.intent.alternatives.map(([id, p]) => `${id} ${fixed(p)}`).join(", ")}
-            </p>
-            <p><span class="badge" data-urgent={String(t.urgency === "CRITICAL")}>{t.urgency}</span> <span class="muted mono">{t.urgency_reasons.join(", ").replaceAll("+", "+​")}</span></p>
-          </article>
-          <article class="stage" data-i="7">
-            <h3 class="h3">One of three ways out.</h3>
-            <p class="muted">Handle it with a template, send a compact masked payload to an LLM, or put a human on it first. The threshold and templates are configuration, not code.</p>
-            <p class="stage-intent">{t.route} <span class="muted mono">{t.route_reason}</span></p>
-            <p class="stage-quote">{t.action}</p>
-            <p class="stage-meta mono">whole pipeline: {t.timing_ms.total} ms, this request</p>
-          </article>
-        </div>
-        <div class="pipe-gl-wrap">
-          <canvas class="pipe-gl" data-morph aria-hidden="true"></canvas>
-          <p class="pipe-gl-cap mono" data-stage-cap>00 · Ingest</p>
+          </aside>
         </div>
       </div>
-      <script type="application/json" id="morph-data" set:html={JSON.stringify(morphData)} />
     </section>
 
-    <section class="sec routes on-ink" id="routes" aria-labelledby="routes-title">
-      <div class="routes-head">
-        <p class="kicker">§3 · Routing</p>
+    <!-- 3 · THREE WAYS OUT -------------------------------------------------- -->
+    <section class="routes on-ink" id="routes" aria-labelledby="routes-title" data-routes-sec>
+      <div class="sec-head">
+        <p class="kicker">Three ways out</p>
         <h2 class="h2" id="routes-title">Not every message needs a model.</h2>
-        <p class="lede">The router decides per message. Real recorded examples below, one per way out.</p>
+        <p class="lede">Every message leaves the layer one of three ways. These are real recorded examples, one for each.</p>
       </div>
+      <div class="router-node" aria-hidden="true"><span class="mono">router</span><span>intent · confidence · urgency</span></div>
+      <svg class="route-tree" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+        {ROUTES.map((r, i) => (
+          <path d={`M600 0 C 600 70, ${200 + i * 400} 50, ${200 + i * 400} 120`} pathLength="1" data-tree={r} />
+        ))}
+      </svg>
       <div class="route-grid">
         {routeCards.map((c) => (
-          <article class="route-card" data-urgent={String(isUrgent(c.r))}>
-            <p class="route-name mono">{c.r.route}</p>
-            <h3 class="h3">{c.title}</h3>
-            <p class="muted">{c.line}</p>
-            <p class="route-msg">“{c.text}”</p>
-            <dl class="route-dl">
-              <div><dt>intent</dt><dd>{c.r.intent.id} · {fixed(c.r.intent.confidence)}</dd></div>
-              <div><dt>urgency</dt><dd>{c.r.urgency}</dd></div>
-              <div><dt>reason</dt><dd>{c.r.route_reason}{c.r.urgency_reasons.length ? ` · ${c.r.urgency_reasons.join(", ").replaceAll("+", "+​")}` : ""}</dd></div>
-            </dl>
-            {c.r.action && <p class="route-out">{c.r.action}</p>}
-            {c.r.llm_payload && (
-              <div class="route-payload">
-                <p class="kicker">All the LLM ever sees</p>
-                <pre>{JSON.stringify(c.r.llm_payload, null, 2)}</pre>
+          <article class="route-card" data-route={c.r.route} data-urgent={String(c.urgent)}>
+            <svg class="route-stem" viewBox="0 0 2 40" preserveAspectRatio="none" aria-hidden="true"><path d="M1 0 V40" pathLength="1" /></svg>
+            <p class="route-key mono">{c.r.route}</p>
+            <h3 class="route-name">{ROUTE_NAME[c.r.route]}</h3>
+            <p class="route-line">{c.line}</p>
+            <blockquote class="route-msg">{chipRuns(c.r.masked_text).map((run) => (run.chip ? <span class="mask-chip">{run.part}</span> : run.part))}</blockquote>
+            <p class="route-meta">
+              <span class="mono">{c.r.intent.id} · {fixed(c.r.intent.confidence)}</span>
+              <span class="badge" data-urgent={String(c.r.urgency === "CRITICAL")}>{c.r.urgency}</span>
+            </p>
+            {c.r.route === "HANDLE" && (
+              <div class="route-out">
+                <p class="route-out-k mono">Template action · {llmCalls(c.r)} LLM calls</p>
+                <p>{c.r.action}</p>
               </div>
             )}
+            {c.r.route === "LLM" && payload && (
+              <div class="route-out payload">
+                <p class="route-out-k mono">All the model ever sees</p>
+                <dl class="pl">
+                  <div><dt class="mono">text</dt><dd>{payload.text}</dd></div>
+                  <div>
+                    <dt class="mono">intents</dt>
+                    <dd class="mono">{payload.intents.map(([id, p]) => `${id} ${fixed(p)}`).join(" · ")}</dd>
+                  </div>
+                  <div><dt class="mono">concepts</dt><dd class="mono">{payload.concepts.join(", ") || "none"}</dd></div>
+                  <div><dt class="mono">entities</dt><dd class="mono">{payload.entities.length || "none"}</dd></div>
+                  <div><dt class="mono">pack</dt><dd class="mono">{payload.pack} · {payload.instructions_ref}</dd></div>
+                </dl>
+                <details class="raw">
+                  <summary>Raw payload JSON</summary>
+                  <pre>{JSON.stringify(payload, null, 2)}</pre>
+                </details>
+              </div>
+            )}
+            {c.r.route === "HUMAN_PRIORITY" && (
+              <div class="route-out">
+                <p class="route-out-k mono">Why · {c.r.route_reason}</p>
+                <ul class="why">
+                  {c.r.urgency_reasons.map((u) => <li class="mono">{u.replace("pair:", "").replace("+", " + ")}</li>)}
+                </ul>
+                <p>A person, first. No template and no model call.</p>
+              </div>
+            )}
+            <p class="route-time mono">{ms(c.r.timing_ms.total)} ms · {c.s.label}</p>
           </article>
         ))}
       </div>
     </section>
 
-    <section class="sec packs" id="packs" aria-labelledby="packs-title">
-      <div class="packs-head">
-        <p class="kicker">§4 · Language packs</p>
-        <h2 class="h2" id="packs-title">A new language is <em>data</em>, not a rewrite.</h2>
+    <!-- 4 · LANGUAGE AS DATA ------------------------------------------------ -->
+    <section class="packs" id="packs" aria-labelledby="packs-title" data-packs>
+      <div class="sec-head">
+        <p class="kicker">Language as data</p>
+        <h2 class="h2" id="packs-title">A new language is a <em>pack</em>, not a rewrite.</h2>
         <p class="lede">
-          Tagger, variant graph and gazetteer live in a pack. Concepts are shared.
-          The same kind of complaint in Hindi-English lights up the same concepts.
+          The same complaint in Roman Urdu and in Hindi-English. Different words, different spelling graph,
+          the same concept nodes. The Hindi-English pack has zero intent labels.
         </p>
       </div>
-      <div class="pack-compare">
-        {[
-          { r: ur, text: sample("transfer").text, name: "Roman Urdu + English", other: hiConcepts },
-          { r: hi, text: sample("hinglish").text, name: "Hindi-English", other: urConcepts },
-        ].map((p) => (
-          <article class="pack-col">
-            <p class="kicker">{p.name} · {p.r.pack_version}</p>
-            <p class="pack-msg">“{p.text}”</p>
-            <div class="chips">
-              {p.r.concepts.map((c) => (
-                <span class="chip" data-shared={String(p.other.includes(c.id))}>
-                  {c.id}
-                  <b>“{c.phrase}”</b>
-                </span>
+      <div class="bridge" data-bridge>
+        <svg class="bridge-lines" data-bridge-lines aria-hidden="true"></svg>
+        {packCols.map((p) => (
+          <div class={`bridge-col bridge-${p.key}`} data-col={p.key}>
+            <p class="kicker bridge-k">{p.name} · {p.r.pack_version}</p>
+            <blockquote class="bridge-msg">{chipRuns(p.masked).map((run) => (run.chip ? <span class="mask-chip">{run.part}</span> : run.part))}</blockquote>
+            <ul class="bridge-concepts">
+              {p.concepts.map((c) => (
+                <li class="bc" data-c={c.id} data-shared={String(shared.includes(c.id))}>
+                  <b class="mono">{c.id}</b>
+                  <span>“{c.phrase}”</span>
+                </li>
               ))}
-            </div>
-            <p class="pack-intent mono">→ {p.r.intent.id} · {fixed(p.r.intent.confidence)}</p>
-          </article>
+            </ul>
+          </div>
         ))}
+        <div class="bridge-intent" data-bridge-intent>
+          <span class="mono">both →</span>
+          <b>{words(T.intent.id)}</b>
+          <span class="mono">{fixed(T.intent.confidence)} · {fixed(hi.intent.confidence)}</span>
+        </div>
       </div>
-      <p class="muted pack-note">
-        Shared concepts, outlined in ink: {shared.join(", ")}.
-      </p>
-      <div class="pack-stats">
+      <p class="bridge-note">Shared concept nodes: {shared.join(", ")}.</p>
+
+      <div class="pack-figs">
         {packs.map((p) => (
-          <dl class="pack-stat">
-            <dt class="mono">{p.id}@{p.version}</dt>
-            <dd>{p.languages.join(" + ")} · {p.scripts.join(", ")} script</dd>
-            <dd>{p.n_surfaces} surfaces → {p.n_canonicals} canonicals</dd>
-            <dd>{p.intent_labels} intent labels in pack · tuned: {String(p.tuned)}</dd>
-          </dl>
+          <article class="pack-fig">
+            <p class="kicker">{packName[p.id] ?? p.id} · {p.id}@{p.version}</p>
+            <p class="pack-n">
+              <span data-count={p.n_surfaces}>{nf.format(p.n_surfaces)}</span>
+              <span class="pack-arrow" aria-hidden="true">→</span>
+              <span data-count={p.n_canonicals}>{nf.format(p.n_canonicals)}</span>
+            </p>
+            <p class="pack-cap">spellings settle into canonical forms · {p.scripts.join(" and ")} script · {p.intent_labels} intent labels</p>
+          </article>
         ))}
       </div>
     </section>
 
-    <section class="sec measured" id="measured" aria-labelledby="measured-title">
-      <div>
-        <p class="kicker">§5 · Measured, not claimed</p>
+    <!-- 5 · MEASURED ------------------------------------------------------- -->
+    <section class="measured" id="measured" aria-labelledby="measured-title" data-measured>
+      <div class="measured-copy">
+        <p class="kicker">Measured, not claimed</p>
         <h2 class="h2" id="measured-title">Numbers come from the referee, <em>or not at all</em>.</h2>
         <p class="lede">
-          The benchmark is frozen, written by people, and scored by a standard-library
-          referee against a fair prompted-LLM baseline. This page shows results only
-          when the referee has produced them.
+          The benchmark is frozen, written by people, and scored by a standard-library referee against a fair
+          prompted-LLM baseline. Until the referee has run, this page shows no results.
         </p>
-        <div class="bench-state">
+        <div class="bench-empty" role="status">
           {bench.status === 200 ? (
-            <p>Results are available. Open the console's Benchmark tab.</p>
+            <p><b>Results are available.</b> Open the Benchmark tab in the console.</p>
           ) : (
-            <p><b>No benchmark results yet.</b> <span class="muted">Run the referee. Placeholder numbers are never shown.</span></p>
+            <>
+              <p class="bench-big">No benchmark results yet: run the referee.</p>
+              <p class="mono">benchmark/referee.py · placeholder numbers are never shown</p>
+            </>
           )}
         </div>
       </div>
       <figure class="timing">
-        <figcaption class="kicker">One request, timed by stage · {t.timing_ms.total} ms total</figcaption>
+        <figcaption>
+          <span class="kicker">One request, timed by stage</span>
+          <span class="timing-total"><b>{ms(T.timing_ms.total)}</b> ms total</span>
+          <span class="timing-src">The “{tSample.label}” message above, as recorded from the API.</span>
+        </figcaption>
         <ul>
           {timing.map(([k, v]) => (
             <li>
-              <span class="mono">{k}</span>
-              <span class="bar"><i style={`width:${(v / slowest) * 100}%`}></i></span>
-              <span class="mono">{v}</span>
+              <span class="mono t-k">{k}</span>
+              <span class="t-bar"><i style={`--w:${v / slowest}`}></i></span>
+              <span class="mono t-v">{fixed(v, 3)}</span>
             </li>
           ))}
         </ul>
-        <p class="muted">From the recorded “{sample("transfer").label}” response. Target: under 50 ms p50 on CPU (DESIGN §10.3).</p>
       </figure>
     </section>
 
-    <section class="sec cta" aria-labelledby="cta-title">
-      <h2 class="display" id="cta-title">Put it in front of <em>your</em> model.</h2>
-      <a class="btn btn-ink" href="/console">Open the console <span aria-hidden="true">→</span></a>
+    <!-- 6 · RUN IT YOURSELF ------------------------------------------------ -->
+    <section class="run on-ink" id="run" aria-labelledby="run-title" data-run>
+      <div class="sec-head">
+        <p class="kicker">Run it yourself</p>
+        <h2 class="h2" id="run-title">Put it in front of <em>your</em> model.</h2>
+      </div>
+      <ul class="run-cards">
+        <li>
+          <a class="run-card" href="/console?tab=live">
+            <span class="mono">01 · Live</span>
+            <b>Send a message</b>
+            <span>Every stage of the pipeline, token by token, for any message you type.</span>
+            <span class="run-go" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a class="run-card" href="/console?tab=packs">
+            <span class="mono">02 · Packs</span>
+            <b>Switch the language</b>
+            <span>Roman Urdu or Hindi-English. Same concepts, different spelling graph.</span>
+            <span class="run-go" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a class="run-card" href={`/console?sample=unseen`}>
+            <span class="mono">03 · Review</span>
+            <b>Teach it “{unseenWord ? unseenWord.t : "a new spelling"}”</b>
+            <span>A spelling it has never seen falls to the review queue. Correct it once and it is learned.</span>
+            <span class="run-go" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a class="run-card" href="/console?tab=insights">
+            <span class="mono">04 · Insights</span>
+            <b>Watch the learning loop</b>
+            <span>Concept trends, new spellings and the queue, from the API.</span>
+            <span class="run-go" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+
+      <dl class="figs">
+        {figures.map((f) => (
+          <div class="fig">
+            <dt>{f.label}</dt>
+            <dd><span class="fig-n" data-fig={f.n}>{f.n}</span>{f.unit && <span class="fig-u">{f.unit}</span>}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <ol class="steps">
+        <li><b>Open the console.</b> Without an API it replays responses recorded from the real pipeline, labelled as replay.</li>
+        <li><b>Connect your API.</b> Add <code>?api=</code> with your Farhang base URL, or use the connection dialog.</li>
+        <li><b>Record fresh responses.</b> <code>npm run record -- http://127.0.0.1:8000</code> refreshes this page’s data.</li>
+      </ol>
+      <div class="cta-row">
+        <a class="btn btn-ink" href="/console?sample=transfer">Run a message <span aria-hidden="true">→</span></a>
+        <a class="btn btn-line" href="https://github.com/m-ali1122/Farhang">Read the source</a>
+      </div>
     </section>
   </main>
   <Footer />

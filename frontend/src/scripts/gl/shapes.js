@@ -222,7 +222,7 @@ export function buildShapes(n, data) {
     if (roll < 0.14) {
       const target = names[i % 3];
       const t = r2[i];
-      const accent = target === "HUMAN_PRIORITY" ? 1 : 0;
+      const accent = target === "HUMAN_PRIORITY" && data.route === "HUMAN_PRIORITY" ? 1 : 0;
       if (t < 0.4) {
         put(route, i, lerp3(stem, fork, t / 0.4), [0, 0, 1], 0);
       } else {
@@ -232,7 +232,7 @@ export function buildShapes(n, data) {
     }
     const pick = roll < 0.66 ? data.route : names[i % 3];
     const center = exits[pick] || exits.HANDLE;
-    const accent = pick === "HUMAN_PRIORITY" ? 1 : 0;
+    const accent = pick === "HUMAN_PRIORITY" && data.route === "HUMAN_PRIORITY" ? 1 : 0;
     if (pick === data.route) {
       put(route, i, add(center, scale(d, 0.46)), d, accent);
     } else {
